@@ -48,7 +48,7 @@ const canvas=document.getElementById('track'),ctx=canvas.getContext('2d'),$=id=>
 const W=1000,H=680,cx=500,cy=340,rx=330,ry=220,trackW=118,TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=t=>{let m=Math.floor(t/60),s=(t%60).toFixed(2).padStart(5,'0');return String(m).padStart(2,'0')+':'+s};
-const levels={easy:{ai:[.205,.195,.188],name:'Facile'},normal:{ai:[.226,.215,.207],name:'Normal'},hard:{ai:[.245,.235,.226],name:'Difficile'}};
+const levels={easy:{ai:[.43,.46,.49],name:'Facile'},normal:{ai:[.51,.54,.57],name:'Normal'},hard:{ai:[.59,.62,.65],name:'Difficile'}};
 let level='normal',keys={},cars=[],running=false,paused=false,elapsed=0,last=0,raf=0,lap=0,boost=100,player,finished=false,soundOn=false,audio=null;
 function center(a){return{x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}}
 function tangent(a){return Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))}
@@ -72,7 +72,7 @@ let p=coords(player);car(p.x,p.y,tangent(player.a),player.color,1.08,true);
 if(player.boosting){ctx.save();ctx.globalAlpha=.75;ctx.fillStyle='#54eaff';ctx.shadowColor='#54eaff';ctx.shadowBlur=22;let a=tangent(player.a);ctx.translate(p.x,p.y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(-20,-6);ctx.lineTo(-42,0);ctx.lineTo(-20,6);ctx.fill();ctx.restore()}
 }
 function reset(){
-const ai=levels[level].ai;player={a:0,offset:0,speed:0,color:'#54eaff',boosting:false,boost:100,progress:0};
+const ai=levels[level].ai;player={a:0,offset:0,speed:0,color:'#54eaff',boosting:false,boost:100,progress:0,totalProgress:0};
 cars=[player,{a:-.12,offset:-24,speed:0,color:'#ff559e',rate:ai[0],progress:0},{a:-.22,offset:20,speed:0,color:'#ffd166',rate:ai[1],progress:0},{a:-.32,offset:42,speed:0,color:'#a78bfa',rate:ai[2],progress:0}];
 elapsed=0;lap=0;boost=100;finished=false;keys={};$('lap').textContent='0 / 3';$('place').textContent='4e / 4';$('speed').textContent='0 km/h';$('time').textContent='00:00.00';updateBoost();updateBest();draw();
 }
@@ -95,10 +95,10 @@ let steer=(right?1:0)-(left?1:0);player.offset+=steer*155*dt*(.55+player.speed/2
 player.offset*=Math.pow(.985,dt*60);player.offset=clamp(player.offset,-105,105);
 let limit=trackW/2-24;if(Math.abs(player.offset)>limit){player.speed*=Math.pow(.18,dt);player.offset=clamp(player.offset,-trackW/2+8,trackW/2-8)}
 let circumference=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2);let angular=player.speed/circumference*TAU;
-player.a=(player.a+angular*dt)%TAU;player.progress+=angular*dt;
+player.a=(player.a+angular*dt)%TAU;player.progress+=angular*dt;player.totalProgress+=angular*dt;
 if(player.progress>=TAU){player.progress-=TAU;lap++;$('lap').textContent=Math.min(lap,3)+' / 3';beep(540,.08);if(lap>=3){endRace()}}
 cars.slice(1).forEach(c=>{c.speed=c.rate*circumference/TAU;c.a=(c.a+c.rate*dt)%TAU;c.progress+=c.rate*dt;c.offset+=Math.sin(elapsed*1.7+c.rate*100)*dt*7;c.offset=clamp(c.offset,-42,42)});
-let sorted=[...cars].sort((a,b)=>b.progress-a.progress);let rank=sorted.indexOf(player)+1;$('place').textContent=rank===1?'1er':rank+'e / 4';$('speed').textContent=Math.round(player.speed*.92)+' km/h';$('time').textContent=fmt(elapsed);updateBoost();draw();
+let sorted=[...cars].sort((a,b)=>(b.totalProgress??b.progress)-(a.totalProgress??a.progress));let rank=sorted.indexOf(player)+1;$('place').textContent=rank===1?'1er':rank+'e / 4';$('speed').textContent=Math.round(player.speed*.92)+' km/h';$('time').textContent=fmt(elapsed);updateBoost();draw();
 }
 $('start').addEventListener('click',()=>{if(paused){paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ Pause';last=performance.now();raf=requestAnimationFrame(loop)}else start()});
 $('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
