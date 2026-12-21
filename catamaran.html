@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catamaran Challenge — MJEUX</title>
+<meta name="description" content="Mini-jeu de catamaran : à la barre, vire et empanne au bon moment pour rejoindre les bouées le plus vite possible. Le vent apparent est vraiment simulé.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="google-site-verification" content="Ct1DRvIOGqg4O02aYYXes7X7HHvl3IwpeUj4318CFxY">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1C2430">
+  <link rel="apple-touch-icon" href="icone-192.png">
+<meta property="og:title" content="Catamaran Challenge">
+<meta property="og:description" content="À la barre du catamaran : vire et empanne au bon moment pour franchir les bouées le plus vite possible.">
+<meta property="og:image" content="https://gabinbourderioux-debug.github.io/catamaran-aero-hydro/partage.png">
+<meta property="og:url" content="https://gabinbourderioux-debug.github.io/catamaran-aero-hydro/jeu.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="catamaran-style.css">
+<script src="catamaran-darkmode.js"></script>
+
+<style>
+  :root{--eau-jeu:#d8ecfa;--eau-ligne:#c2ddf2}
+  [data-theme="dark"]{--eau-jeu:#122232;--eau-ligne:#1d3a4e}
+  #jeu{width:100%;max-width:470px;display:block;margin:0 auto;border-radius:14px;border:1px solid var(--bordure);box-shadow:var(--ombre);touch-action:none}
+  #jeu .eau{fill:var(--eau-jeu)}
+  #jeu .vague{stroke:var(--eau-ligne);stroke-width:1.5}
+  #jeu .vw{stroke:#64748b;stroke-width:3;marker-end:url(#flj)}
+  #jeu .dept{stroke:var(--gris);stroke-width:2.5;stroke-dasharray:8 6}
+  #jeu .mq circle{fill:var(--cyan);stroke:var(--marine);stroke-width:2.5}
+  #jeu .mq.pase circle{fill:var(--vert)}
+  #jeu .mq text{font-weight:800;font-size:14px;fill:var(--marine)}
+  #jeu .mq .etiq{font-size:12px;font-weight:500;fill:var(--gris)}
+  #jeu .an{fill:none;stroke:var(--corail);stroke-width:2.5}
+  #jeu #trace{fill:none;stroke:var(--bleu);stroke-width:3;stroke-linejoin:round;opacity:.55}
+  #jeu .coque{fill:#cbd5e1;stroke:var(--marine);stroke-width:2.4}
+  #jeu .trav{stroke:var(--marine);stroke-width:2.4}
+  #jeu .voile{stroke:var(--cyan);stroke-width:4}
+  #jeu .voile.molle{stroke:#94a3b8;stroke-width:3;stroke-dasharray:5 4}
+  #jeu .mat{fill:var(--marine)}
+  #jeu .va{stroke:var(--corail);stroke-width:3.5;marker-end:url(#flj)}
+  #jeu text.va-t{font-size:13px;font-weight:800;fill:var(--corail)}
+  #jeu .vent{font-size:15px;font-weight:700;fill:#64748b}
+  #jeu .ov{font-size:58px;font-weight:800;fill:var(--titre)}
+  #jeu .ov.petit{font-size:24px}
+  .bandeau{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin:16px 0;font-variant-numeric:tabular-nums}
+  .bandeau b{color:var(--titre)}
+  .pad{display:flex;gap:70px;justify-content:center;margin:18px 0 6px}
+  .btn-pad{width:86px;height:86px;border-radius:50%;border:2px solid var(--bordure);background:var(--carte);font-size:30px;color:var(--titre);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+  .btn-pad:active{background:var(--cyan)}
+  .btn-jeu{background:#FFCC00;color:#1C2430;border:none;border-radius:10px;padding:12px 22px;font-weight:700;font-size:1rem;cursor:pointer}
+  .btn-jeu:hover{background:#E6B800}
+  #msg-jeu{min-height:1.4em;text-align:center;font-weight:700;color:var(--vert)}
+  #msg-jeu.alerte{color:var(--corail)}
+  .jeu-reglages{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+  .jeu-reglages label{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--titre);font-size:.9rem}
+  .jeu-reglages input[type=range]{width:100%;accent-color:var(--cyan);margin:9px 0 2px}
+  .jeu-reglages select{width:100%;margin-top:8px;padding:8px;border:1px solid var(--bordure);border-radius:8px;background:var(--carte);color:var(--txt)}
+  .jeu-reglage{padding:11px 12px;border:1px solid var(--bordure);border-radius:10px;background:var(--fond)}
+  .jeu-reglage output{color:var(--bleu);font-variant-numeric:tabular-nums}
+  .jeu-options{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+  .jeu-options label{display:flex;align-items:center;gap:7px;font-size:.9rem}
+  .jeu-options input{accent-color:var(--cyan)}
+  .jeu-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+  .btn-jeu.secondaire{background:var(--carte);color:var(--txt);border:1px solid var(--bordure)}
+  .stats-jeu{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+  .stat-jeu{padding:10px;border:1px solid var(--bordure);border-radius:9px;background:var(--fond);text-align:center}
+  .stat-jeu small{display:block;color:var(--gris);font-size:.78rem}
+  .stat-jeu strong{font-size:1.15rem;color:var(--titre);font-variant-numeric:tabular-nums}
+  .jeu-aide{font-size:.85rem;color:var(--gris);text-align:center}
+  @media(max-width:600px){.pad{gap:38px}.btn-pad{width:76px;height:76px}.jeu-actions .btn-jeu{flex:1 1 130px;padding:11px 12px}}
+  #jeu3d{display:block;width:100%;height:460px;max-width:760px;margin:0 auto;border:1px solid var(--bordure);border-radius:14px;overflow:hidden;background:#0b2940;touch-action:pan-y}
+  .jeu-vues{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .jeu-vues button{border:1px solid var(--bordure);border-radius:8px;padding:8px 14px;background:var(--carte);color:var(--txt);font-weight:700;cursor:pointer}
+  .jeu-vues button.actif{background:var(--marine);color:white;border-color:var(--marine)}
+  .jeu-reglage small{display:block;color:var(--gris);font-size:.78rem;margin-top:3px}
+  .jeu-reglage input[type=checkbox]{accent-color:var(--cyan)}
+  .jeu-aide{line-height:1.55}
+  @media(max-width:600px){#jeu3d{height:360px}.jeu-reglages{grid-template-columns:1fr 1fr}.jeu-reglage{padding:9px}.stats-jeu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+
+</head>
+<body>
+
+<header class="hero hero--page">
+  <h1>Mini-jeu : la course de bouées</h1>
+  <p style="display:inline-block;background:#1C2430;color:#FFCC00;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:20px;margin-top:6px">MJEUX EDITION</p>
+  <p>À la barre : règle le vent et les courants, remonte au près, accélère au portant et franchis les quatre marques. Passe de la carte 2D à la vue 3D immersive.</p>
+</header>
+
+
+<nav class="sommaire" aria-label="Game navigation"><ul><li><a href="index.html">← Retour à MJEUX</a></li></ul></nav>
+
+<main class="conteneur">
+<section class="carteforce" id="jeu-sec">
+  <h2><span class="num">1</span> Le parcours : 4 bouées dans l'ordre</h2>
+  <p>Ligne de départ en bas, puis bouée 1 au près, bouée 2 au reaching, bouée 3 à gauche et retour à l'arrivée. Adapte ton cap aux variations du vent et franchis les marques dans l'ordre.</p>
+  <div class="jeu-reglages">
+    <div class="jeu-reglage"><label for="reg-vent">Force du vent <output id="reg-vent-val">15 nd</output></label><input id="reg-vent" type="range" min="6" max="25" value="15" step="1"></div>
+    <div class="jeu-reglage"><label for="reg-angle">Direction du vent <output id="reg-angle-val">0°</output></label><input id="reg-angle" type="range" min="-60" max="60" value="0" step="5"></div>
+    <div class="jeu-reglage"><label for="reg-difficulte">Difficulté</label><select id="reg-difficulte"><option value="facile">Débutant</option><option value="normal" selected>Équipage régulier</option><option value="expert">Expert</option></select></div>
+  </div>
+  <div class="jeu-reglages">
+    <div class="jeu-reglage"><label for="reg-courant">Force du courant <output id="reg-courant-val">1 nd</output></label><input id="reg-courant" type="range" min="0" max="6" value="1" step=".5"><small>Vitesse du courant dans l'eau</small></div>
+    <div class="jeu-reglage"><label for="reg-courant-angle">Direction du courant <output id="reg-courant-angle-val">180°</output></label><input id="reg-courant-angle" type="range" min="0" max="355" value="180" step="5"><small>0° = vers le haut du parcours</small></div>
+    <div class="jeu-reglage"><label><input id="reg-inverse" type="checkbox"> Inverser le courant</label><small>Inverse le sens du courant choisi</small></div>
+  </div>
+  <div class="jeu-options"><label><input id="reg-rafales" type="checkbox" checked> Rafales et bascules de vent</label><label><input id="reg-trace" type="checkbox" checked> Afficher ma trajectoire</label></div>
+  <div class="jeu-vues"><button id="vue-2d" type="button">Vue carte 2D</button><button id="vue-3d" class="actif" type="button">Vue 3D</button></div>
+
+
+  <div class="stats-jeu">
+    <div class="stat-jeu"><small>Chrono</small><strong id="chrono-jeu">0,0 s</strong></div>
+    <div class="stat-jeu"><small>Vitesse</small><strong id="vitesse-jeu">0,0 nd</strong></div>
+    <div class="stat-jeu"><small>Allure</small><strong id="allure-jeu">—</strong></div>
+    <div class="stat-jeu"><small>Bouées</small><strong id="progression-jeu">0 / 4</strong></div>
+    <div class="stat-jeu"><small>Pénalités</small><strong id="penalites-jeu">0 s</strong></div>
+  </div>
+
+  <canvas id="jeu3d" aria-label="Vue 3D du catamaran sur le parcours"></canvas>
+  <div class="figure" id="jeu2d-wrap" style="display:none">
+  <svg id="jeu" viewBox="0 0 600 880" role="img" aria-label="Mini-jeu : course de bouées en catamaran, vue de dessus, vent du haut">
+    <defs>
+      <marker id="flj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+    </defs>
+    <rect class="eau" width="600" height="880"/>
+    <g id="vagues"></g>
+    <g id="fleches-vent"></g>
+    <text class="vent" x="530" y="40">VENT</text><text class="vent" id="vent-affiche" x="500" y="62">15 nd · 0°</text>
+    <line class="dept" x1="170" y1="800" x2="430" y2="800"/>
+    <g class="mq" id="mq-3"><circle cx="120" cy="620" r="14"/><text x="120" y="625" text-anchor="middle">3</text></g>
+    <g class="mq" id="mq-1"><circle cx="150" cy="160" r="14"/><text x="150" y="165" text-anchor="middle">1</text></g>
+    <g class="mq" id="mq-2"><circle cx="520" cy="420" r="14"/><text x="520" y="425" text-anchor="middle">2</text></g>
+    <g class="mq" id="mq-A"><circle cx="300" cy="800" r="14"/><text x="300" y="805" text-anchor="middle">A</text><text class="etiq" x="300" y="838" text-anchor="middle">départ · arrivée</text></g>
+    <circle id="anneau" r="19" class="an"/>
+    <polyline id="trace" points=""/>
+    <g id="va-g">
+      <line id="va-l" class="va" x1="0" y1="0" x2="0" y2="0" marker-end="url(#flj)"/>
+      <text id="va-t" class="va-t" x="0" y="0">VA</text>
+    </g>
+    <g id="bateau">
+      <rect class="coque" x="-20" y="-26" width="9" height="52" rx="4.5"/>
+      <rect class="coque" x="11" y="-26" width="9" height="52" rx="4.5"/>
+      <line class="trav" x1="-11" y1="-10" x2="11" y2="-10"/>
+      <line class="trav" x1="-11" y1="10" x2="11" y2="10"/>
+      <path id="voile" class="voile" d="M0,-4 Q 13,3 15,20" fill="none"/>
+      <circle class="mat" cx="0" cy="0" r="3"/>
+    </g>
+    <text id="ov-compte" x="300" y="450" text-anchor="middle" class="ov" visibility="hidden">3</text>
+    <text id="ov-info" x="300" y="450" text-anchor="middle" class="ov petit" visibility="hidden"></text>
+  </svg>
+  </div>
+
+  <div class="pad">
+    <button id="btn-bab" class="btn-pad" type="button" aria-label="Barre à bâbord">←</button>
+    <button id="btn-tri" class="btn-pad" type="button" aria-label="Barre à tribord">→</button>
+  </div>
+  <div class="jeu-actions">
+    <button id="btn-depart" class="btn-jeu" type="button">Départ (Espace)</button>
+    <button id="btn-pause" class="btn-jeu secondaire" type="button">Pause (P)</button>
+    <button id="btn-reset" class="btn-jeu secondaire" type="button">Réinitialiser</button>
+  </div>
+  <p class="jeu-aide">Clavier : ← / → ou A / D pour barrer · Espace pour démarrer · P pour mettre en pause. Sur téléphone, maintiens les boutons de barre.</p>
+  <div id="msg-jeu"></div>
+  <div class="bandeau"><span id="record-jeu"></span></div>
+</section>
+
+<section class="carteforce" id="regles">
+  <h2><span class="num">2</span> Comment jouer</h2>
+  <ol>
+    <li><b>À la barre</b> : flèches ← et → ou touches A / D. Sur téléphone, maintiens les boutons ronds pour barrer.</li>
+    <li><b>Vent</b> : règle sa force, sa direction et les rafales. La vitesse dépend de l'angle du vent apparent.</li>
+    <li><b>Courants</b> : règle la force et la direction du courant. Coche « Inverser le courant » pour faire passer le courant dans le sens opposé. Le courant déplace le bateau sur le fond sans augmenter sa vitesse dans l'eau.</li>
+    <li><b>Allures</b> : au près, remonte face au vent en tirant des bords ; au portant, navigue avec le vent venant de l'arrière et empanne pour changer de côté.</li>
+    <li><b>Pénalités</b> : toucher une limite du plan d'eau ajoute 3 secondes. Évite les bords pour conserver ton temps.</li>
+    <li><b>Regarde la flèche rouge VA</b> : c'est ton vent apparent, dessiné en direct autour du bateau. Plus elle est longue, plus tu as de puissance.</li>
+    <li><b>Faseie ?</b> Si la flèche VA s'aligne avec le nez du bateau (moins de 25°), les voiles faseient : abats un peu pour retrouver de la vitesse — le même piège que celui du virement de bord.</li>
+    <li><b>L'allure fait la vitesse</b> : au travers et au reaching, tu vas jusqu'à 25 % plus vite que le vent ; au vent arrière tu es lent, et ton vent apparent faiblit avec toi.</li>
+    <li><b>À toi le record</b> : le chrono inclut les pénalités de contact avec les limites. Le meilleur temps est conservé dans ce navigateur.</li>
+  </ol>
+  <div class="encadre bleu">Le moteur du jeu est exactement le triangle des vitesses de ton cours : VA = vent réel − vitesse du bateau, et la puissance des voiles dépend de l'angle du vent <b>apparent</b>. Relis <a href="aero.html#vent-apparent">le vent apparent</a>, <a href="manoeuvres.html">les manœuvres</a>, ou retrouve ces mêmes vecteurs libres en main dans <a href="simulateur.html">le simulateur</a>.</div>
+</section>
+</main>
+
+<footer>
+  <div class="auteur">Gabin Bourderioux</div>
+  <div class="auteur-sous">Aérodynamique &amp; hydrodynamique du catamaran — page pédagogique illustrée.</div>
+  <a href="index.html" style="color:#E8D48B">← Retour à l'accueil</a> · <a href="test.html" style="color:#E8D48B">Zone test</a> · <a href="https://www.instagram.com/gabin_brdx/" target="_blank" rel="noopener" style="color:#E8D48B">📸 Instagram</a>
+  <a href="confidentialite.html" style="color:#E8D48B">Confidentialité</a>
+  <button id="bascule-theme" class="btn-theme" type="button"></button>
+</footer>
+
+<script>
+const S=2.2;
+let ROT=1.9,WR=15,windAngle=0,currentSpeed=1,currentAngle=180,currentReverse=false,rafales=true;
+let etat='pret',bx=300,by=845,theta=Math.PI/4,v=0,steerCam=0,steerPad=0;
+let tCourse=0,cd=0,prochain=0,coteVoile=1,Beta=0,tracePts=[],penalites=0,cooldownMur=0;
+const marques=[{x:150,y:160,n:'1'},{x:520,y:420,n:'2'},{x:120,y:620,n:'3'},{x:300,y:800,n:'A'}];
+const POL=[[0,.02],[15,.04],[22,.08],[30,.35],[40,.65],[50,.85],[62,1],[75,1.12],[90,1.2],[100,1.26],[110,1.22],[120,1.1],[135,.95],[150,.82],[165,.74],[180,.72]];
+const $=id=>document.getElementById(id);
+const bateauG=$('bateau'),voile=$('voile'),trace=$('trace'),vaG=$('va-g'),vaL=$('va-l'),vaT=$('va-t'),anneau=$('anneau'),ovCompte=$('ov-compte'),ovInfo=$('ov-info'),msgEl=$('msg-jeu');
+function polaire(a){if(a<=POL[0][0])return POL[0][1];for(let i=1;i<POL.length;i++){if(a<=POL[i][0]){const [a0,f0]=POL[i-1],[a1,f1]=POL[i];return f0+(f1-f0)*(a-a0)/(a1-a0);}}return .72;}
+function allureNom(b){if(b<25)return'Face au vent';if(b<70)return'Près';if(b<112)return'Travers';if(b<155)return'Portant';return'Vent arrière';}
+function fmt(n){return Number(n).toFixed(1).replace('.',',');}
+function msg(s,alerte=false){msgEl.textContent=s;msgEl.classList.toggle('alerte',alerte);}
+function ventA(t){const gust=rafales?(1+.16*Math.sin(t*.72)+.08*Math.sin(t*1.91)):1;const a=(windAngle+(rafales?7*Math.sin(t*.23):0))*Math.PI/180;const f=WR*gust;return{x:Math.sin(a)*f,y:Math.cos(a)*f,force:f,angle:a};}
+function courant(){const a=currentAngle*Math.PI/180,sign=currentReverse?-1:1;return{x:Math.sin(a)*currentSpeed*sign,y:Math.cos(a)*currentSpeed*sign};}
+function lireRec(){try{return JSON.parse(localStorage.getItem('recordJeuPrototypeV3'));}catch(e){return null;}}
+function afficherRecord(){const r=lireRec();$('record-jeu').innerHTML=r?'<b>Record :</b> '+fmt(r.temps)+' s':'<b>Record :</b> à toi de le fixer !';}
+function actualiserReglages(){
+ WR=+$('reg-vent').value;windAngle=+$('reg-angle').value;currentSpeed=+$('reg-courant').value;currentAngle=+$('reg-courant-angle').value;currentReverse=$('reg-inverse').checked;rafales=$('reg-rafales').checked;
+ ROT=$('reg-difficulte').value==='facile'?2.35:$('reg-difficulte').value==='expert'?1.5:1.9;
+ $('reg-vent-val').textContent=WR+' nd';$('reg-angle-val').textContent=windAngle+'°';$('reg-courant-val').textContent=currentSpeed+' nd';$('reg-courant-angle-val').textContent=currentAngle+'°'+(currentReverse?' inversé':'');
+}
+['reg-vent','reg-angle','reg-courant','reg-courant-angle','reg-inverse','reg-rafales','reg-difficulte'].forEach(id=>$(id).addEventListener('input',actualiserReglages));
+$('reg-trace').addEventListener('change',()=>{trace.style.display=$('reg-trace').checked?'':'none';});
+function choisirVue(mode){const is3d=mode==='3d';$('jeu3d').style.display=is3d?'block':'none';$('jeu2d-wrap').style.display=is3d?'none':'block';$('vue-3d').classList.toggle('actif',is3d);$('vue-2d').classList.toggle('actif',!is3d);}
+$('vue-2d').addEventListener('click',()=>choisirVue('2d'));$('vue-3d').addEventListener('click',()=>choisirVue('3d'));
+function remiseAZero(){
+ bx=300;by=845;theta=Math.PI/4;v=0;tCourse=0;prochain=0;tracePts=[];penalites=0;cooldownMur=0;steerPad=0;steerCam=0;
+ document.querySelectorAll('#jeu .mq').forEach(g=>g.classList.remove('pase'));
+ ovCompte.setAttribute('visibility','hidden');ovInfo.setAttribute('visibility','hidden');
+ $('chrono-jeu').textContent='0,0 s';$('vitesse-jeu').textContent='0,0 nd';$('allure-jeu').textContent='—';$('progression-jeu').textContent='0 / 4';$('penalites-jeu').textContent='0 s';
+ trace.setAttribute('points','');trace.style.display=$('reg-trace').checked?'':'none';msg('');
+}
+function depart(){if(etat==='decompte')return;actualiserReglages();remiseAZero();etat='decompte';cd=3.2;$('btn-depart').textContent='Recommencer (Espace)';}
+function termine(){
+ etat='fini';const final=tCourse+penalites,r=lireRec(),record=!r||final<r.temps;
+ if(record){try{localStorage.setItem('recordJeuPrototypeV3',JSON.stringify({temps:final}));}catch(e){}afficherRecord();}
+ ovCompte.setAttribute('visibility','hidden');ovInfo.textContent='Arrivée ! '+fmt(final)+' s'+(record?' 🏆':'');ovInfo.setAttribute('visibility','visible');
+ msg(record?'Nouveau record !':'Arrivée en '+fmt(final)+' s'+(r?' — record : '+fmt(r.temps)+' s':''));
+}
+function tick(dt,t){
+ if(etat==='decompte'){cd-=dt;ovCompte.setAttribute('visibility','visible');if(cd<=0){etat='course';ovCompte.textContent='GO !';setTimeout(()=>{if(etat==='course')ovCompte.setAttribute('visibility','hidden');},700);}else ovCompte.textContent=String(Math.ceil(cd));return;}
+ if(etat!=='course')return;
+ tCourse+=dt;cooldownMur=Math.max(0,cooldownMur-dt);
+ const steer=Math.max(-1,Math.min(1,steerCam+steerPad));theta+=steer*ROT*dt;
+ while(theta>Math.PI)theta-=2*Math.PI;while(theta< -Math.PI)theta+=2*Math.PI;
+ const w=ventA(tCourse),cur=courant();
+ const hx=Math.sin(theta),hy=-Math.cos(theta);
+ const groundX=hx*v+cur.x,groundY=hy*v+cur.y;
+ const appX=w.x-groundX,appY=w.y-groundY,appMag=Math.hypot(appX,appY);
+ Beta=appMag>.001?Math.acos(Math.max(-1,Math.min(1,(hx*(-appX)+hy*(-appY))/appMag)))*180/Math.PI:0;
+ let target=appMag*polaire(Beta);if(steer)target*=1-.12*Math.abs(steer);target=Math.max(0,Math.min(target,WR*2.4));
+ v+=(target-v)*Math.min(1,dt*1.6);if(v<0)v=0;
+ const gx=hx*v+cur.x,gy=hy*v+cur.y;
+ bx+=gx*S*dt;by+=gy*S*dt;
+ let wall=false;if(bx<24){bx=24;wall=true;}if(bx>576){bx=576;wall=true;}if(by<24){by=24;wall=true;}if(by>856){by=856;wall=true;}
+ if(wall){v*=Math.max(0,1-2*dt);if(cooldownMur<=0){penalites+=3;cooldownMur=1.5;msg('Limite touchée : +3 secondes.',true);}}
+ const m=marques[prochain];if(m&&Math.hypot(m.x-bx,m.y-by)<24){$('mq-'+m.n).classList.add('pase');prochain++;$('progression-jeu').textContent=prochain+' / 4';if(prochain<marques.length)msg('Bouée '+m.n+' validée !');else termine();}
+ if(etat==='course'&&Beta<24&&v<3)msg('Dans la zone morte : abats pour reprendre de la vitesse.',true);
+ tracePts.push(bx.toFixed(1)+','+by.toFixed(1));if(tracePts.length>300)tracePts.shift();trace.setAttribute('points',tracePts.join(' '));
+ $('chrono-jeu').textContent=fmt(tCourse+penalites)+' s';$('vitesse-jeu').textContent=fmt(v)+' nd';$('allure-jeu').textContent=allureNom(Beta);$('penalites-jeu').textContent=penalites+' s';
+}
+function dessine(t){
+ bateauG.setAttribute('transform','translate('+bx+','+by+') rotate('+(theta*180/Math.PI)+')');
+ const cross=Math.sin(theta)*(WR+Math.cos(theta)*v)-(-Math.cos(theta))*(-Math.sin(theta)*v);if(Math.abs(cross)>.2)coteVoile=cross>0?1:-1;
+ voile.setAttribute('class','voile'+(Beta<25?' molle':''));voile.setAttribute('d',coteVoile>0?'M0,-4 Q 13,3 15,20':'M0,-4 Q -13,3 -15,20');
+ const w=ventA(t),cur=courant(),hx=Math.sin(theta),hy=-Math.cos(theta),appX=w.x-(hx*v+cur.x),appY=w.y-(hy*v+cur.y),a=Math.hypot(appX,appY);
+ if(a>1.5){const L=Math.min(130,a*4.5);vaL.setAttribute('x1',bx);vaL.setAttribute('y1',by);vaL.setAttribute('x2',bx+appX/a*L);vaL.setAttribute('y2',by+appY/a*L);vaT.setAttribute('x',bx+appX/a*L+8);vaT.setAttribute('y',by+appY/a*L);vaG.setAttribute('opacity','1');}else vaG.setAttribute('opacity','0');
+ const m=prochain<marques.length&&etat!=='fini'?marques[prochain]:null;if(m){anneau.setAttribute('visibility','visible');anneau.setAttribute('cx',m.x);anneau.setAttribute('cy',m.y);anneau.setAttribute('r',String(19+4*Math.sin(t*4)));}else anneau.setAttribute('visibility','hidden');
+ $('fleches-vent').setAttribute('transform','translate(0,'+((t*26)%30)+') rotate('+windAngle+' 300 440)');
+ $('vent-affiche').textContent=fmt(w.force)+' nd · '+windAngle+'°';
+ if(window.__jeu3dUpdate)window.__jeu3dUpdate({x:bx,y:by,heading:theta,speed:v,wind:{x:w.x,y:w.y},current:cur,marks:marques,next:prochain,time:t});
+}
+(function construire(){const vagues=[];for(let i=1;i<=13;i++){const y=60*i;vagues.push('<line class="vague" x1="'+(30+(i%2)*40)+'" y1="'+y+'" x2="'+(540-(i%3)*50)+'" y2="'+y+'"/>');}$('vagues').innerHTML=vagues.join('');const fl=[];for(let i=0;i<5;i++){const x=80+i*110;fl.push('<line class="vw" x1="'+x+'" y1="6" x2="'+x+'" y2="44"/>');}$('fleches-vent').innerHTML=fl.join('');})();
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){steerCam=-1;e.preventDefault();}else if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){steerCam=1;e.preventDefault();}else if(e.key===' '&&!e.repeat){if(etat==='pause')reprendre();else depart();e.preventDefault();}else if(e.key.toLowerCase()==='p'&&!e.repeat){pause();e.preventDefault();}});
+window.addEventListener('keyup',e=>{if((e.key==='ArrowLeft'||e.key.toLowerCase()==='a')&&steerCam<0)steerCam=0;if((e.key==='ArrowRight'||e.key.toLowerCase()==='d')&&steerCam>0)steerCam=0;});
+$('btn-depart').addEventListener('click',depart);
+function pause(){if(etat==='course'){etat='pause';steerCam=0;steerPad=0;$('btn-pause').textContent='Reprendre (P)';msg('Course en pause.');}else if(etat==='pause')reprendre();}
+function reprendre(){if(etat==='pause'){etat='course';$('btn-pause').textContent='Pause (P)';msg('Course reprise.');}}
+$('btn-pause').addEventListener('click',pause);$('btn-reset').addEventListener('click',()=>{etat='pret';remiseAZero();$('btn-pause').textContent='Pause (P)';$('btn-depart').textContent='Départ (Espace)';});
+function setupPad(id,cote){const b=$(id),on=e=>{e.preventDefault();steerPad=cote;},off=()=>{if(steerPad===cote)steerPad=0;};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);}
+setupPad('btn-bab',-1);setupPad('btn-tri',1);actualiserReglages();afficherRecord();choisirVue('3d');
+let last=null;function boucle(ms){if(last===null)last=ms;const dt=Math.min(.05,(ms-last)/1000);last=ms;tick(dt,ms/1000);dessine(ms/1000);requestAnimationFrame(boucle);}requestAnimationFrame(boucle);
+window.__jeu={polaire,allureNom,tick:(dt)=>{tick(dt,tCourse);dessine(tCourse);},reset:depart,go:()=>{etat='course';},etat:()=>etat,pos:()=>[bx,by],vitesse:()=>v,cap:x=>{theta=x;},teleport:(x,y)=>{bx=x;by=y;v=0;},tc:()=>tCourse,prochain:()=>prochain};
+</script>
+<script type="module">
+(async function demarrerVue3D(){
+ const canvas=document.getElementById('jeu3d');
+ const status=document.createElement('div');
+ status.id='jeu3d-status';
+ status.style.cssText='max-width:760px;margin:6px auto 12px;text-align:center;color:var(--gris);font-size:.85rem;min-height:1.2em';
+ canvas.insertAdjacentElement('afterend',status);
+ function fallback(message){
+   console.warn('Vue 3D :',message);
+   status.textContent='Vue 3D indisponible sur cet appareil. La carte 2D reste accessible.';
+   canvas.style.display='none';
+   document.getElementById('jeu2d-wrap').style.display='block';
+   document.getElementById('vue-3d').disabled=true;
+   document.getElementById('vue-3d').classList.remove('actif');
+   document.getElementById('vue-2d').classList.add('actif');
+ }
+ try{
+   const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'default'});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+   renderer.outputColorSpace=THREE.SRGBColorSpace;
+   renderer.shadowMap.enabled=true;
+   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+   const scene=new THREE.Scene();
+   scene.background=new THREE.Color(0x9bc9df);
+   scene.fog=new THREE.Fog(0x9bc9df,105,230);
+   const camera=new THREE.PerspectiveCamera(48,1,.1,500);
+   const target=new THREE.Vector3(0,0,0);
+   let azimuth=.55,elevation=.62,distance=48;
+   function placeCamera(){
+     camera.position.set(target.x+Math.sin(azimuth)*Math.cos(elevation)*distance,
+       target.y+Math.sin(elevation)*distance,
+       target.z+Math.cos(azimuth)*Math.cos(elevation)*distance);
+     camera.lookAt(target);
+   }
+   placeCamera();
+   scene.add(new THREE.HemisphereLight(0xe4f8ff,0x18384b,2.0));
+   const sun=new THREE.DirectionalLight(0xfff0d2,2.5);
+   sun.position.set(-35,55,25);sun.castShadow=true;scene.add(sun);
+   const waterMat=new THREE.MeshStandardMaterial({color:0x167da0,roughness:.43,metalness:.08});
+   const sea=new THREE.Mesh(new THREE.PlaneGeometry(155,132,1,1),waterMat);
+   sea.rotation.x=-Math.PI/2;sea.position.y=-.9;sea.receiveShadow=true;scene.add(sea);
+   const grid=new THREE.GridHelper(150,30,0x9adbea,0x438fa9);
+   grid.position.set(0,-.82,0);scene.add(grid);
+   const boat=new THREE.Group();scene.add(boat);
+   const hullMat=new THREE.MeshStandardMaterial({color:0xf0f3f5,roughness:.32,metalness:.15});
+   const trimMat=new THREE.MeshStandardMaterial({color:0x19364b,roughness:.5});
+   const sailMat=new THREE.MeshStandardMaterial({color:0xf7f0d9,side:THREE.DoubleSide,roughness:.8});
+   function addBox(parent,w,h,d,mat,x,y,z){
+     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+     m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+   }
+   function makeHull(z){
+     const shape=new THREE.Shape();
+     shape.moveTo(0,-5.2);shape.quadraticCurveTo(.55,-4.5,.48,-3.6);
+     shape.lineTo(.4,3.8);shape.quadraticCurveTo(.32,5.1,0,5.4);
+     shape.quadraticCurveTo(-.32,5.1,-.4,3.8);shape.lineTo(-.48,-3.6);
+     shape.quadraticCurveTo(-.55,-4.5,0,-5.2);
+     const geo=new THREE.ExtrudeGeometry(shape,{depth:.55,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.08,bevelThickness:.08});
+     const mesh=new THREE.Mesh(geo,hullMat);mesh.rotation.x=-Math.PI/2;mesh.position.set(0,-.15,z);
+     mesh.castShadow=true;mesh.receiveShadow=true;boat.add(mesh);
+   }
+   makeHull(-1.35);makeHull(1.35);
+   addBox(boat,3.1,.16,.28,trimMat,0,.2,-1.2);
+   addBox(boat,3.1,.16,.28,trimMat,0,.2,1.2);
+   addBox(boat,2.9,.12,2.2,new THREE.MeshStandardMaterial({color:0xb8c9ce,roughness:.8}),0,.18,0);
+   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,7,10),trimMat);
+   mast.position.set(0,3.5,0);mast.castShadow=true;boat.add(mast);
+   const boom=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,3.4,8),trimMat);
+   boom.rotation.z=Math.PI/2;boom.position.set(1.5,.85,0);boat.add(boom);
+   const sailGeo=new THREE.BufferGeometry();
+   sailGeo.setAttribute('position',new THREE.Float32BufferAttribute([0,.9,0,0,6.8,0,3.1,1,0],3));
+   sailGeo.computeVertexNormals();
+   const sail=new THREE.Mesh(sailGeo,sailMat);sail.castShadow=true;boat.add(sail);
+   const foilMat=new THREE.MeshStandardMaterial({color:0x9caeb7,metalness:.65,roughness:.28});
+   for(const z of [-1.35,1.35]){
+     const foil=new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,.12),foilMat);
+     foil.position.set(0,-.35,z);boat.add(foil);
+   }
+   const buoys=[];
+   for(let i=0;i<4;i++){
+     const g=new THREE.Group();
+     const orange=new THREE.MeshStandardMaterial({color:0xff6a38,roughness:.48});
+     const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,.95,18),orange);
+     body.position.y=.2;body.castShadow=true;g.add(body);
+     const cap=new THREE.Mesh(new THREE.SphereGeometry(.43,14,10),new THREE.MeshStandardMaterial({color:0xffdc83}));
+     cap.position.y=.72;g.add(cap);scene.add(g);buoys.push(g);
+   }
+   const startLine=new THREE.Mesh(new THREE.BoxGeometry(7,.1,.25),new THREE.MeshStandardMaterial({color:0xffffff}));
+   startLine.position.set(0,-.1,-43);scene.add(startLine);
+   const windArrow=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(-8,1,5),9,0xffd15c,1.5,1);
+   const currentArrow=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(8,1,5),7,0x55e6d0,1.5,1);
+   scene.add(windArrow,currentArrow);
+   const routeMat=new THREE.LineBasicMaterial({color:0xffe6a3});
+   const routeGeo=new THREE.BufferGeometry();
+   const route=new THREE.Line(routeGeo,routeMat);scene.add(route);
+   let latest=null;
+   window.__jeu3dUpdate=function(s){
+     latest=s;
+     boat.position.set((s.x-300)*.12,.1,-(s.y-440)*.12);
+     boat.rotation.y=s.heading+Math.PI;
+     buoys.forEach((g,i)=>{
+       const p=s.marks[i];if(!p)return;
+       g.position.set((p.x-300)*.12,0,-(p.y-440)*.12);
+       g.children[0].material.color.set(i<s.next?0x36b37e:0xff6a38);
+     });
+     const wind=new THREE.Vector3(s.wind.x,0,-s.wind.y);
+     if(wind.length()>.001)windArrow.setDirection(wind.normalize());
+     const current=new THREE.Vector3(s.current.x,0,-s.current.y);
+     if(current.length()>.001){currentArrow.visible=true;currentArrow.setDirection(current.normalize());currentArrow.setLength(Math.max(.5,current.length()*2.5),1.2,.9);}
+     else currentArrow.visible=false;
+     target.lerp(boat.position,.08);
+   };
+   let dragging=false,lastX=0,lastY=0;
+   canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+   canvas.addEventListener('pointermove',e=>{
+     if(!dragging)return;
+     const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+     azimuth-=dx*.008;elevation=Math.max(.12,Math.min(1.35,elevation+dy*.006));placeCamera();
+   });
+   const stopDrag=()=>{dragging=false;};
+   canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
+   canvas.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(19,Math.min(95,distance+e.deltaY*.045));placeCamera();},{passive:false});
+   canvas.addEventListener('dblclick',()=>{azimuth=.55;elevation=.62;distance=48;placeCamera();});
+   function resize(){
+     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+   }
+   if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
+   window.addEventListener('resize',resize);resize();
+   function render(){requestAnimationFrame(render);renderer.render(scene,camera);}
+   render();
+   status.textContent='Vue 3D active · glisser pour tourner · molette ou pincement pour zoomer · double-clic pour réinitialiser';
+   canvas.addEventListener('touchstart',()=>{}, {passive:true});
+ }catch(error){fallback(error&&error.message?error.message:error);}
+})();
+</script>
+
+</body>
+</html>
