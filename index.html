@@ -1,50 +1,11 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#8c1018">
-  <title>Un site multi jeux</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; }
-    body {
-      margin: 0;
-      display: grid;
-      place-items: center;
-      color: #fff4f3;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(ellipse at 50% 35%, rgba(255, 190, 185, .3), transparent 35%),
-        repeating-linear-gradient(118deg, rgba(255,255,255,.07) 0 1px, transparent 1px 5px),
-        linear-gradient(145deg, #45070b 0%, #a9101c 24%, #ef3941 42%, #780b14 58%, #d41f2b 73%, #36060b 100%);
-      background-attachment: fixed;
-    }
-    main {
-      width: min(90vw, 880px);
-      padding: clamp(3rem, 10vw, 8rem) 2rem;
-      text-align: center;
-      border: 1px solid rgba(255, 220, 218, .55);
-      border-radius: 24px;
-      background:
-        linear-gradient(135deg, rgba(255,255,255,.16), transparent 28%, rgba(40,0,0,.32) 72%, rgba(255,255,255,.1)),
-        linear-gradient(110deg, #6d0b12, #d5232d 48%, #65080f);
-      box-shadow: inset 0 2px 2px rgba(255,255,255,.35), inset 0 -18px 38px rgba(30,0,0,.35), 0 30px 90px rgba(20,0,0,.55);
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(2.5rem, 9vw, 6.5rem);
-      line-height: 1;
-      letter-spacing: -.055em;
-      text-transform: uppercase;
-      color: #ffe6e3;
-      text-shadow: 0 2px 0 #9e3437, 0 4px 0 #5c1117, 0 12px 25px rgba(0,0,0,.6);
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Un site multi jeux</h1>
-  </main>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8c1018">
+<title>MJEUX — A Multi-Game Site</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:48px 20px;display:grid;place-items:center;color:#fff4f3;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% 20%,rgba(255,190,185,.3),transparent 35%),repeating-linear-gradient(118deg,rgba(255,255,255,.07) 0 1px,transparent 1px 5px),linear-gradient(145deg,#45070b,#a9101c 24%,#ef3941 42%,#780b14 58%,#d41f2b 73%,#36060b);background-attachment:fixed}
+main{width:min(94vw,900px);padding:clamp(2rem,7vw,5rem) 2rem;text-align:center;border:1px solid #ffc8c599;border-radius:24px;background:linear-gradient(135deg,#ffffff29,transparent 28%,#28000052 72%,#ffffff1a),linear-gradient(110deg,#6d0b12,#d5232d 48%,#65080f);box-shadow:inset 0 2px 2px #ffffff59,inset 0 -18px 38px #1e000059,0 30px 90px #1400008c}
+h1{margin:0 0 1rem;font-size:clamp(2.5rem,9vw,5.5rem);line-height:1;letter-spacing:-.055em;text-transform:uppercase;color:#ffe6e3;text-shadow:0 2px #9e3437,0 4px #5c1117,0 12px 25px #0009}p{color:#ffe0dc}.games{display:flex;justify-content:center;margin-top:2.5rem}.card{width:min(100%,300px);overflow:hidden;text-decoration:none;color:#fff;border:1px solid #ffd1c9aa;border-radius:18px;background:linear-gradient(150deg,#8c181c,#3a1010);box-shadow:0 14px 30px #25000088;transition:transform .18s,box-shadow .18s}.card:hover,.card:focus-visible{transform:translateY(-5px);box-shadow:0 20px 38px #210000aa}.art{height:190px;display:grid;place-items:center;background:radial-gradient(ellipse,#34452b,#152019 72%);position:relative}.art:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff18,transparent 45%,#0003)}.snake{position:relative;z-index:1;font-size:5.2rem;filter:drop-shadow(0 7px 8px #0009);letter-spacing:-.45rem;padding-right:.45rem}.card h2{margin:0;padding:17px;font-size:1.35rem}
+</style></head>
+<body><main><h1>A Multi-Game Site</h1><p>Pick a game and have fun.</p><section class="games" aria-label="Games"><a class="card" href="snake.html" aria-label="Play Snake"><div class="art"><span class="snake" aria-hidden="true">🐍🍎</span></div><h2>Snake — Play now</h2></a></section></main></body></html>
