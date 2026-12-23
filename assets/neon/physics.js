@@ -89,17 +89,26 @@ function grid() {
     time: null,
   }));
 }
-function advice(c) {
-  let safe = 71;
-  for (let a = 0; a <= 156; a += 6) {
-    safe = Math.min(
-      safe,
-      Math.sqrt(
-        (19 - 7 * c.wear) / (Math.abs(bend(c.s + a)) + 0.00045) + 2 * 14 * a,
-      ),
+// Difficulty affects racing line, braking point and tolerance for sliding.
+const profiles = [
+  { look: 8, line: 80, slip: 9, braking: 15 },
+  { look: 15, line: 150, slip: 16, braking: 19 },
+  { look: 22, line: 240, slip: 23, braking: 20 },
+];
+// The same corner planner supplies the dashboard and the AI. It only
+// suggests a target speed. The shared physics below apply tyre slip.
+function advice(c, profile = profiles[1], style = 0) {
+  let speedSquared = 71 * 71;
+  const lateral = 19 - 7 * c.wear + profile.slip - style * 0.65;
+  for (let ahead = 0; ahead <= 126; ahead += 6) {
+    const curve = Math.abs(bend(c.s + ahead));
+    if (curve < 0.004) continue;
+    speedSquared = Math.min(
+      speedSquared,
+      lateral / curve + 2 * profile.braking * ahead,
     );
   }
-  return safe;
+  return Math.sqrt(speedSquared);
 }
 // Identical engine, braking, tyres and lateral grip. Difficulty changes AI inputs only.
 function drive(c, cars, keys, level, dt, clock) {
@@ -110,9 +119,12 @@ function drive(c, cars, keys, level, dt, clock) {
     gas = keys.gas,
     brake = keys.brake;
   if (c.i) {
-    const pace = [0.72, 0.88, 0.984][level] - 0.018 * (c.i - 1);
-    let speed = advice(c) * pace;
-    let lane = clamp(bend(c.s + 9) * 155 - bend(c.s + 43) * 72, -4.7, 4.7);
+    // Read the approach to each bend. All drivers use full power on clear straights.
+    const profile = profiles[level];
+    const style = c.i - 2;
+    const apex = bend(c.s + profile.look + style * 2);
+    let lane = clamp(apex * profile.line - bend(c.s + 45) * 42, -4.6, 4.6);
+    let speed = advice(c, profile, style);
     for (const other of cars) {
       if (c === other || other.time !== null || other.pit !== null) continue;
       const dist = mod(other.s - c.s + lengthM / 2, lengthM) - lengthM / 2;
@@ -128,13 +140,14 @@ function drive(c, cars, keys, level, dt, clock) {
       }
     }
     steer = clamp(
-      (lane - c.d) * 0.43 - c.dx * 0.082 + k * c.v * c.v * 0.024,
+      (lane - c.d) * 0.43 - c.dx * 0.082 + bend(c.s + 6) * c.v * c.v * 0.029,
       -1,
       1,
     );
     gas = c.v < speed;
     brake = c.v > speed + 1.1;
-    if (c.wear > 0.73 && finish - c.s > 500) c.requested = true;
+    // Only request service for severe early wear, when two laps remain to recover the time.
+    if (c.wear > 0.87 && c.s < lengthM - 86) c.requested = true;
   }
   // Pit lane branches off to the right, with a limiter, timed service and automatic rejoin.
   const line = Math.round(c.s / lengthM) * lengthM;

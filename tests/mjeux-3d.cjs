@@ -11,28 +11,68 @@ function test(file, body) {
 test("assets/neon/physics.js", () => {
   let previous = Infinity;
   for (let level = 0; level < 3; level++) {
+    // Le joueur témoin garde les gaz et corrige sa direction au clavier à 20 Hz.
     const cars = grid(),
-      player = cars[0];
-    player.s = lengthM - 110;
-    player.v = 60;
-    player.wear = 0.87;
-    player.requested = true;
-    let service = 0;
-    for (let i = 1; i <= 22000; i++) {
-      tick(cars, { gas: true }, level, 1 / 120, i / 120);
-      if (player.stop) service++;
-      if (i === 1800) {
-        assert.equal(service, 300);
-        assert.equal(player.pit, null);
-        assert(player.wear < 0.05);
+      player = cars[0],
+      peaks = [0, 0, 0, 0],
+      sprint = [],
+      splits = cars.map(() => []);
+    let keys = {};
+    for (let i = 1; i < 18000; i++) {
+      if (i % 6 === 1) {
+        const aim =
+          bend(player.s + 7) * player.v ** 2 * 0.029 -
+          player.d * 0.36 -
+          player.dx * 0.082;
+        keys = { gas: true, right: aim > 0.16, left: aim < -0.16 };
       }
-      if (cars.slice(1).every((car) => car.time !== null)) break;
+      tick(cars, keys, level, 1 / 120, i / 120);
+      cars.forEach((c, j) => {
+        if (!sprint[j] && c.v * 3.6 >= 100) sprint[j] = i / 120;
+        peaks[j] = Math.max(peaks[j], c.v * 3.6);
+        if (c.s >= lengthM * (splits[j].length + 1)) splits[j].push(i / 120);
+      });
+      if (cars.every((c) => c.time !== null)) break;
     }
-    assert(cars.slice(1).every((car) => car.time > 0));
-    const winner = order(cars)[0];
-    assert(winner.time < previous);
-    previous = winner.time;
-    console.log("GT", level, previous.toFixed(2));
+    const laps = splits.map((row) => row.map((n, j) => n - (row[j - 1] || 0)));
+    cars.forEach((c, j) => {
+      assert.equal(laps[j].length, 3);
+      assert(Math.abs(sprint[j] - sprint[0]) < 0.15);
+      assert(Math.abs(peaks[j] - peaks[0]) < 12);
+      assert(Math.abs(c.time / player.time - 1) < [0.14, 0.07, 0.04][level]);
+      console.log(
+        level,
+        j,
+        "0–100",
+        sprint[j].toFixed(2),
+        "pointe",
+        peaks[j].toFixed(1),
+        "tours",
+        laps[j].map((n) => n.toFixed(2)),
+      );
+    });
+    const winner = Math.min(...cars.slice(1).map((c) => c.time));
+    assert(winner < previous);
+    previous = winner;
+    // Même voie, limiteur, durée d'arrêt et pneus neufs pour chaque voiture.
+    for (const c of grid()) {
+      c.s = lengthM - 110;
+      c.v = 60;
+      c.wear = 0.87;
+      c.requested = true;
+      let service = 0;
+      for (let i = 1; i <= 1800; i++) {
+        drive(c, [c], { gas: true }, level, 1 / 120, i / 120);
+        if (c.stop) {
+          service++;
+          assert.equal(c.v, 0);
+        }
+      }
+      assert.equal(service, 300);
+      assert.equal(c.pit, null);
+      assert(c.wear < 0.05);
+      assert(c.s > lengthM + 83);
+    }
   }
 });
 test("vtt/trails.js", () => {
