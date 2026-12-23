@@ -1,0 +1,129 @@
+/* Shared trail selector. The game HUDs keep their own styles. */
+body{--bar:clamp(58px,8.5dvh,82px);--night:#0b2528;--action:#d1ff49;--letter:#112221}
+body.snow{--night:#0d213d;--action:#ff5b29;--letter:white}
+body.snow:not([data-mode=menu]) .mapOnly{display:none}
+#menu.plan,body[data-mode=menu] #menu.plan{position:fixed;inset:0;transform:none;width:100%;height:100dvh;padding:0;display:grid;grid-template-rows:var(--bar) minmax(0,1fr) auto;background:var(--night);color:white;overflow:hidden}
+body.snow:not([data-mode=menu]) #menu.plan{display:none}
+body.snow[data-mode=menu] #shade{display:none}
+#menu.plan header,body[data-mode=menu] header{position:fixed;top:0;left:0;right:0;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3;padding:0 3vw;background:var(--night)}
+#menu.plan .brand,body[data-mode=menu] .brand{display:flex;align-items:center;gap:8px;font:800 21px Barlow,sans-serif;letter-spacing:1px}
+#menu.plan .brand svg,body[data-mode=menu] .brand svg{width:37px;height:26px;color:var(--action)}
+.mapOnly.seasons{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff12;font:700 14px Arial;white-space:nowrap}
+.seasons a{border-radius:8px;padding:10px 16px;color:#d9ebe9}
+.seasons a[aria-current]{background:white;color:var(--night)}
+.seasons a:hover{box-shadow:inset 0 0 0 1px #fffa}
+#menu.plan .tools #help{width:auto;height:auto}
+#menu.plan #help,body[data-mode=menu] #controls{font:700 13px Arial;color:white;text-transform:none;letter-spacing:0;border:1px solid #ffffff55;padding:10px 14px;border-radius:25px;min-height:40px}
+body[data-mode=menu] #tools{margin-left:auto}
+body[data-mode=menu] #weather{display:none}
+#menu.plan #mountain{grid-row:2;position:relative;isolation:isolate;overflow:hidden;background:#85c1d9;touch-action:manipulation}
+#mountain>svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none;overflow:hidden;pointer-events:none}
+#mountain .trail-line{fill:none;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+.trail-line .border{stroke:white;stroke-width:6.5}
+.trail-line .trace{stroke:var(--trail);stroke-width:3.5}
+.trail-line .hit{stroke:transparent;stroke-width:21;pointer-events:stroke}
+.trail-line:is(.selected,:hover) .border{stroke-width:12}
+.trail-line:is(.selected,:hover) .trace{stroke-width:7}
+.trail-line.selected .trace{stroke-dasharray:20 3}
+.trail-pin{position:absolute;left:var(--x);top:var(--y);z-index:1;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;border-radius:30px;background:var(--night);color:#fff;border:2px solid #fff9;padding:5px 13px 5px 5px;font:700 clamp(12px,1.15vw,18px) Arial;white-space:nowrap;box-shadow:0 3px 8px #082a4266;min-height:40px;touch-action:manipulation}
+.trail-pin b,#trailIndex{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--trail);border:1px solid #fffa;color:#fff;font:bold 15px Arial}
+.trail-pin[aria-pressed=true]{background:white;border-color:white;color:var(--night);box-shadow:0 0 0 3px var(--trail),0 6px 12px #112c4470}
+.trail-pin:hover,.trail-pin:focus-visible,.trail-pin.pointed{outline:3px solid #ffe66c;outline-offset:3px;z-index:2}
+.map-title,.peak,.station{position:absolute;pointer-events:none;z-index:1;text-shadow:0 1px 5px #163a5d80;color:white;font:800 clamp(10px,1.05vw,16px)/1.2 Arial;letter-spacing:.13em;text-transform:uppercase}
+.map-title{top:4%;left:3%}
+#menu.plan h1{transform:none;font:800 clamp(34px,min(5.2vw,7.3dvh),92px)/1 Barlow,Impact,sans-serif;margin:0 0 5px;letter-spacing:-.02em;color:white}
+.map-title small{font-size:.92em}
+.peak,.station{left:50.5%;transform:translateX(-50%);padding:6px 10px;border-radius:5px;background:#092339cb;font-size:clamp(10px,.92vw,14px);white-space:nowrap;letter-spacing:.08em}
+.peak{top:11.5%}.station{bottom:2.5%}
+.peak:after{content:'';position:absolute;top:100%;height:2.6vh;left:50%;border-left:2px solid #153447}
+.departure{grid-row:3;display:flex;align-items:center;gap:2vw;padding:clamp(14px,2.4dvh,32px) 3vw max(16px,env(safe-area-inset-bottom));background:var(--night)}
+.trip{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px;margin-right:auto}
+#trailIndex{width:40px;height:40px;font-size:22px;grid-row:1/3}
+#trailName{font:800 clamp(24px,2.35vw,41px)/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#trailStats{color:#d1e4ec;font:700 14px/1.3 Arial;margin-top:6px;white-space:pre-wrap}
+#menu.plan #features{grid-column:1/3;color:#b9d1da;font:14px/1.3 Arial;margin:9px 0 0}
+#menu.plan #cameraChoice{margin:0;flex-shrink:0;background:#ffffff0d}
+#menu.plan #cameraChoice button{padding:0 10px;white-space:nowrap}
+#menu.plan .primary{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-shrink:0;background:var(--action);color:var(--letter);font:800 clamp(19px,1.55vw,28px) Barlow,sans-serif;letter-spacing:.02em;padding:0 20px;width:max-content;min-width:19vw;margin:0;height:clamp(50px,7.5dvh,72px);touch-action:manipulation}
+#menu.plan .primary:hover{filter:brightness(1.09)}
+#menu.plan .primary:disabled{opacity:.68}
+#menu.plan #error:not(:empty){position:absolute;top:var(--bar);background:#4b251f;padding:8px;z-index:3}
+@media(max-width:1020px){
+  #menu.plan #cameraChoice span{display:none}
+  #menu.plan #cameraChoice button{font-size:12px}
+  .trail-pin{font-size:12px;gap:4px;padding:3px 8px 3px 3px;min-height:34px}
+  #menu.plan #features{font-size:12px}
+  #trailStats{font-size:12px}
+}
+@media(max-width:800px){
+ .mapOnly.seasons{font-size:12px}
+ .seasons a{padding:9px}
+ #menu.plan header,body[data-mode=menu] header{gap:4px}
+ #menu.plan .brand,body[data-mode=menu] .brand{font-size:18px}
+ #menu.plan #help,body[data-mode=menu] #controls{padding:7px 10px;font-size:11px;min-height:35px}
+ #menu.plan .tools,body[data-mode=menu] #tools{gap:5px}
+ #menu.plan .tools button,body[data-mode=menu] #tools .round{width:35px;height:35px}
+ #menu.plan #cameraChoice{flex-direction:column}
+ #menu.plan #cameraChoice button{min-height:34px;width:100%}
+ .trail-pin b{width:22px;height:22px;font-size:12px}
+ .trail-pin{font-size:11px}
+ #mountain .trail-line .border{stroke-width:5.5}
+ #mountain .trail-line .trace{stroke-width:3}
+ #mountain .trail-line.selected .border{stroke-width:9}
+ #mountain .trail-line.selected .trace{stroke-width:5}
+}
+@media(max-width:660px) and (orientation:portrait), (max-width:530px){
+ body{--bar:92px}
+ #menu.plan header,body[data-mode=menu] header{align-items:flex-start;padding-top:8px}
+ #menu.plan .brand,body[data-mode=menu] .brand{height:36px}
+ .mapOnly.seasons{top:49px;gap:0;padding:2px;width:94%;text-align:center}
+ .seasons a{flex:1}
+ .map-title{top:3%;max-width:42%}
+ #menu.plan h1{font-size:clamp(27px,7.3vw,40px)}
+ .map-title small{font-size:9px;letter-spacing:.09em}
+ .peak,.station{padding:5px 7px;font-size:9px}
+ .peak{top:14%}
+ .trail-pin{padding:4px 7px 4px 4px;min-height:37px;font-size:clamp(10px,2.8vw,13px)}
+ .trail-pin b{width:18px;height:18px;font-size:11px}
+ .trail-pin:after{content:'';position:absolute;inset:-6px}
+ .departure{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:12px 3vw max(10px,env(safe-area-inset-bottom))}
+ .trip{grid-column:1/3;column-gap:9px}
+ #trailIndex{width:34px;height:34px;font-size:18px}
+ #trailStats{margin-top:3px}
+ #menu.plan #features{margin-top:6px}
+ #menu.plan .primary{width:100%;min-width:0;height:48px;padding:0 11px;font-size:17px;gap:3px}
+ #menu.plan #cameraChoice{flex-direction:row;gap:4px;padding:3px}
+ #menu.plan #cameraChoice button{min-height:42px;width:auto;white-space:normal;padding:0 3px;line-height:1.16;font-size:11px}
+ #menu.plan #go{grid-column:1/3}
+ #mountain .trail-line .hit{stroke-width:15}
+}
+@media(max-height:520px) and (min-width:531px){
+ body{--bar:44px}
+ #menu.plan .brand svg,body[data-mode=menu] .brand svg{width:26px}
+ .mapOnly.seasons{font-size:11px;padding:2px}
+ .seasons a{padding:7px}
+ #menu.plan h1{font-size:27px}
+ .map-title small{font-size:9px}
+ .peak,.station{font-size:9px;padding:3px 6px}
+ .departure{padding:6px 2vw;gap:9px}
+ #menu.plan #features{display:none}
+ #trailIndex{width:29px;height:29px;font-size:14px}
+ #trailName{font-size:20px}
+ #trailStats{font-size:11px;margin-top:3px}
+ #menu.plan #cameraChoice{flex-direction:row;gap:3px}
+ #menu.plan #cameraChoice button{min-height:35px;white-space:normal;padding:0 5px;font-size:11px;width:64px}
+ #menu.plan .primary{height:42px;font-size:17px;padding:0 10px;gap:5px}
+ .trail-pin{min-height:31px;padding:2px 6px 2px 3px}
+}
+
+
+@media(max-width:680px) and (orientation:landscape){
+ .mapOnly.seasons{position:static;transform:none;margin:auto}
+ #menu.plan .brand,body[data-mode=menu] .brand{font-size:0;gap:0}
+}
+@media(max-width:480px){
+ body:not(.snow) .trail-pin:first-of-type{left:18%;top:47%}
+ body:not(.snow) .trail-pin:nth-of-type(3){top:32%}
+ body:not(.snow) .trail-pin:nth-of-type(5){top:69%}
+ body:not(.snow) .trail-pin:nth-of-type(6){left:83%;top:54%}
+}

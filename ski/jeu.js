@@ -1,6 +1,6 @@
 (() => {
   const W=Massif,$=id=>document.getElementById(id);
-  const buttons={},keys=new Set(),pointers=new Map(),input={};
+  const keys=new Set(),pointers=new Map(),input={};
   let mode='menu',choice=0,s=W.spawn(0),view,cam=0,muted=false,audio,infoTime=0;
   let previous=0,time=0,slow=0,frames=0,ready=false,panorama=new Image(),pine=new Image(),lastDraw=0,lastTrack=0;
   const metric=n=>Math.round(n).toLocaleString('fr-FR')+' m';
@@ -8,17 +8,7 @@
     const f=Math.floor(t*100),z=n=>String(n).padStart(2,'0');
     return z(Math.floor(f/6000))+':'+z(Math.floor(f/100)%60)+'.'+z(f%100)
   };
-  function choose(i){
-    choice=i;s=W.spawn(i);
-    for(const [j,btn]of Object.entries(buttons))btn.setAttribute('aria-pressed',j==i?'true':'false')
-  }
-  for(const [i,r] of W.runs.entries()){
-    const btn=document.createElement('button');buttons[i]=btn;
-    btn.className='option';btn.style.setProperty('--piste',r.color);
-    btn.innerHTML='<b class="disk">'+(i+1)+'</b><span><strong>'+r.name+'</strong><small>'+r.level+'</small></span><span class="length">'+r.km+' km</span>';
-    btn.onclick=()=>choose(i);$('choices').append(btn)
-  }
-  choose(0);
+  const plan=mountainMap({winter:true,runs:W.runs,onChoose:i=>{choice=i;s=W.spawn(i)},launch:start});
   function initAudio(){
     if(muted)return;
     try{
@@ -48,7 +38,7 @@
   function switchMode(next){
     mode=next;document.body.dataset.mode=mode;resetInputs();
     $('veil').hidden=mode==='menu'||mode==='run';sound();
-    if(mode==='menu'){choose(choice);$('loading').hidden=true}
+    if(mode==='menu'){s=W.spawn(choice);$('loading').hidden=true}
     if(mode==='run'||mode==='menu')document.activeElement?.blur()
   }
   function start(){
@@ -98,20 +88,11 @@
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.altKey||e.ctrlKey)return;
     const c=e.code;
-    if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Space'].includes(c))e.preventDefault();
+    if(mode!=='menu'&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Space'].includes(c))e.preventDefault();
     if(e.repeat)return;
     if(c==='KeyM')$('sound').click();
     if(c==='KeyF')$('full').click();
-    if(mode==='menu'){
-      if(c==='Enter'||c==='Space'){
-        if(e.target.closest('button,a')&&c==='Enter')return;
-        e.preventDefault();start()
-      }
-      if(c==='ArrowUp'||c==='ArrowLeft')choose((choice+2)%3);
-      if(c==='ArrowDown'||c==='ArrowRight')choose((choice+1)%3);
-      if(/^Digit[123]$/.test(c))choose(+c.slice(-1)-1);
-      return
-    }
+    if(mode==='menu'){plan.keyboard(e);return}
     if(mode!=='run'){
       if(c==='Escape'){if(mode==='finish')switchMode('menu');else resume()}
       if(c==='Space')resume();
@@ -184,7 +165,7 @@
       if(raw>0&&raw<.24){frames++;slow+=raw}
       if(frames>=65){if(slow/frames>.039)view.optimise();frames=slow=0}
     }
-    if(playing||!lastDraw||menu&&now-lastDraw>(view.software?70:32)){
+    if(playing||!lastDraw){
       try{view.draw(s,dt,time,menu,cam)}catch(e){console.warn(e);fallback();view.draw(s,dt,time,menu,cam)}
       lastDraw=now;
       if(!ready){$('loading').hidden=true;ready=true}

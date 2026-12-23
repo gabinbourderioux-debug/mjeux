@@ -7,8 +7,9 @@
   <title>Versant · Ski 3D — MJeux</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 36'%3E%3Cpath fill='%23ff5627' d='M1 34 19 2l18 32H27L19 19l-9 15z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="ski/style.css">
+<link rel="stylesheet" href="assets/mountain.css">
 </head>
-<body data-mode="menu">
+<body class="snow" data-mode="menu">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <symbol id="mount" viewBox="0 0 54 34"><path d="M1 31 18 2l5 8-12 21H1zm16 0L34 2l18 29H41l-7-13-8 13Z" fill="currentColor" stroke="none"/></symbol>
@@ -31,7 +32,9 @@
 <header>
  <a class="brand" id="home" href="./index.html" title="Retour à MJeux"><svg><use href="#mount"/></svg>MJEUX</a>
  <div id="runTag"><b class="disk" id="runNo"></b><div><strong id="runName"></strong><small id="surface"></small></div></div>
+ <nav class="mapOnly seasons" aria-label="Saison du massif"><a href="vtt.html">☀ Été · VTT</a><a href="ski.html" aria-current="page">❄ Hiver · Ski</a></nav>
  <div id="tools">
+  <button class="mapOnly" id="controls">Commandes</button>
   <span id="weather"><svg><use href="#sun"/></svg>−6 °C</span>
   <button class="round" id="camera" aria-label="Changer de vue" title="Caméra (C)"><svg><use href="#video"/></svg></button>
   <button class="round" id="sound" aria-label="Couper le son" title="Son (M)"><svg><use href="#audio"/></svg></button>
@@ -39,17 +42,20 @@
   <button class="round" id="pause" aria-label="Pause" title="Pause (Échap)"><svg><use href="#break"/></svg></button>
  </div>
 </header>
-<main id="menu">
- <div class="eyebrow"><span class="dash"></span>SKI 3D &nbsp; / &nbsp; MASSIF DES AIGUILLES</div>
- <h1>VERSANT</h1>
- <div id="choose"><h2>Choisis ta piste</h2><span>3 180 m <svg><use href="#mount"/></svg></span></div>
- <div id="choices" role="group" aria-label="Choix de la piste"></div>
+<main class="plan" id="menu">
+<section id="mountain" aria-label="Plan des pistes du massif des Aiguilles">
+ <div class="map-title"><h1>Versant</h1><small>Massif des Aiguilles</small></div>
+ <span class="peak">▲ 3 180 m</span><span class="station">Village</span>
+</section>
+<section class="departure" aria-label="Départ">
+ <div class="trip" aria-live="polite">
+  <b id="trailIndex"></b><strong id="trailName"></strong>
+  <div id="trailStats"></div>
+  <div id="features"></div>
+ </div>
  <button id="go" class="primary">Départ <svg><use href="#arrow"/></svg></button>
+</section>
 </main>
-<footer id="foot">
- <button class="textBtn" id="controls"><svg><use href="#keyboard"/></svg> Commandes</button>
- <div id="tip"><span class="dash"></span> Hors-piste libre</div>
-</footer>
 <div id="hud">
  <time id="clock">00:00.00</time>
  <div id="speed"><svg viewBox="0 0 140 130"><path class="ring" d="M18 111a63 63 0 1 1 104 0" pathLength="140"/><path id="needle" d="M18 111a63 63 0 1 1 104 0" pathLength="140"/></svg><strong id="kmh">0</strong><small>KM/H</small></div>
@@ -82,7 +88,7 @@
   </div>
   <button id="resume" class="primary"></button>
   <button id="restart" class="second">Recommencer</button>
-  <button id="change" class="second">Changer de piste</button>
+  <button id="change" class="second">Plan des pistes</button>
  </section>
 </div>
 <div id="loading"><svg><use href="#mount"/></svg><b>VERSANT</b><span>Préparation des pistes…</span></div>
@@ -92,5 +98,6 @@
 <script src="ski/relief.js"></script>
 <script src="ski/vue.js"></script>
 <script src="ski/secours.js"></script>
-<script src="ski/jeu.js"></script>
+<script src="assets/mountain.js"></script>
+<script src="ski/jeu.js?v=map1"></script>
 </body></html>

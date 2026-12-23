@@ -8,24 +8,7 @@ function chrono(s){
   const n=Math.floor(s*100),two=x=>String(x).padStart(2,'0');
   return two(Math.floor(n/6000))+':'+two(Math.floor(n/100)%60)+'.'+two(n%100);
 }
-function profile(t){
-  let d='M0 1';
-  for(let i=1;i<=30;i++)d+=' L'+(3*i)+' '+(2-29*t.base(i*t.length/30)/t.drop+1.65*Math.sin(i*.63+t.id));
-  return '<svg class="profile" viewBox="0 0 90 35" aria-hidden="true"><path d="'+d+' V35 H0 Z" fill="currentColor" opacity=".16"/><path d="'+d+'" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
-}
-function select(i){
-  selected=i;
-  [...$('tracks').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
-  $('features').textContent=trails[i].info;
-}
-trails.forEach((t,i)=>{
-  const el=document.createElement('button');
-  el.className=t.rank===3?'track black':'track';el.style.setProperty('--color',t.hex);
-  el.innerHTML='<span class="badge"></span><span><span class="name">'+t.name+(t.special?'<small>INÉDITE</small>':'')+'</span><span class="level">'+t.color+' · '+t.level+'</span></span>'+
-    profile(t)+'<span class="stats">'+t.length.toLocaleString('fr-FR')+' m<small>↘ '+t.drop+' m</small></span>';
-  el.onclick=()=>select(i);$('tracks').append(el);
-});
-select(0);
+const plan=mountainMap({winter:false,runs:trails,onChoose:i=>{selected=i},launch:start});
 
 function initSound(){
   if(!sound||!window.AudioContext)return;
@@ -81,7 +64,7 @@ function resetInput(){
 }
 async function start(){
   if(mode==='loading')return;
-  mode='loading';panel.close();resetInput();$('summit').hidden=true;
+  mode='loading';panel.close();resetInput();
   $('error').textContent='';startButton.disabled=true;
   startButton.firstChild.textContent='Préparation de la piste…';
   try{
@@ -137,7 +120,7 @@ function resume(){
   animation=requestAnimationFrame(frame);
 }
 function menu(){
-  panel.close();resetInput();mode='menu';mixSound();world?.clear();$('summit').hidden=true;
+  panel.close();resetInput();mode='menu';mixSound();world?.clear();
   $('hud').hidden=true;$('menu').hidden=false;ride=null;
 }
 function show(state){
@@ -179,24 +162,11 @@ function boardLift(){
   hud();resume();
 }
 function summit(){
-  cancelAnimationFrame(animation);resetInput();mode='summit';mixSound();
-  ride=newRide(trails[selected]);
-  $('hud').hidden=true;$('summit').hidden=false;
-  const t=ride.track;
-  $('nextName').innerHTML=t.name+'<small>'+t.color+' · '+t.length.toLocaleString('fr-FR')+' m</small>';
-  draw();
+  cancelAnimationFrame(animation);
+  menu();
 }
-function cycle(dir){
-  select((selected+dir+trails.length)%trails.length);
-  world?.clear();summit();
-}
-function launch(){
-  $('summit').hidden=true;$('hud').hidden=false;
-  hud();resume();
-}
-$('prev').onclick=()=>cycle(-1);$('next').onclick=()=>cycle(1);
-$('launch').onclick=launch;$('board').onclick=boardLift;
-$('skip').onclick=summit;$('home').onclick=menu;
+$('board').onclick=boardLift;
+$('skip').onclick=summit;
 
 function hud(){
   const b=ride,t=b.track;
@@ -283,14 +253,7 @@ const actions={ArrowLeft:'left',KeyA:'left',KeyQ:'left',ArrowRight:'right',KeyD:
 addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='KeyV'&&mode==='menu'){selectView(!chase);return}
-  if(mode==='summit'){
-    if(e.code==='ArrowRight')cycle(1);
-    else if(e.code==='ArrowLeft')cycle(-1);
-    else if(e.code==='Escape')menu();
-    else if(['Space','Enter','ArrowUp'].includes(e.code)&&!e.target.closest('button'))launch();
-    else return;
-    e.preventDefault();return;
-  }
+  if(mode==='menu'){plan.keyboard(e);return}
   if(mode!=='run')return;
   if(ride.phase==='lift'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowUp')){
     e.preventDefault();summit();return;

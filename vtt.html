@@ -13,22 +13,29 @@
 <script defer src="vtt/bike.js"></script>
 <script defer src="vtt/rider.js"></script>
 <script defer src="vtt/compat.js?v=5"></script>
-<script defer src="vtt/game.js?v=5"></script>
+<script defer src="assets/mountain.js"></script>
+<script defer src="vtt/game.js?v=map1"></script>
+<link rel="stylesheet" href="assets/mountain.css">
 </head>
 <body>
 <canvas id="scene" aria-label="Descente en VTT"></canvas>
-<main id="menu">
+<main class="plan" id="menu">
 <header>
 <a href="index.html" class="brand"><svg viewBox="0 0 52 32" width="48" aria-hidden="true"><path fill="currentColor" d="M0 29 20 2l7 10-5 7-3-5L9 29zm15 0L34 2l18 27H30l5-7h4l-5-8-10 15Z"/></svg> MJEUX</a>
-<div class="tools"><button id="sound" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<nav class="mapOnly seasons" aria-label="Saison du massif"><a href="vtt.html" aria-current="page">☀ Été · VTT</a><a href="ski.html">❄ Hiver · Ski</a></nav>
+<div class="tools"><button id="help">Commandes</button><button id="sound" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
 <button id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
 </header>
-<section class="selection">
-<div class="tag"><i></i> VTT DE DESCENTE</div>
-<h1>GRAVITY <em>DH</em></h1>
-<div class="between"><h2>Choisis ta piste</h2><button id="help">Commandes <b>?</b></button></div>
-<div id="tracks" role="group" aria-label="Difficulté"></div>
-<div id="features"></div>
+<section id="mountain" aria-label="Plan des pistes du massif des Aiguilles">
+ <div class="map-title"><h1>Gravity DH</h1><small>Massif des Aiguilles</small></div>
+ <span class="peak">▲ 3 180 m</span><span class="station">Village</span>
+</section>
+<section class="departure" aria-label="Départ">
+ <div class="trip" aria-live="polite">
+  <b id="trailIndex"></b><strong id="trailName"></strong>
+  <div id="trailStats"></div>
+  <div id="features"></div>
+ </div>
 <div id="cameraChoice" role="group" aria-label="Vue de la caméra">
   <span>Vue <kbd>V</kbd></span>
   <button id="firstView" aria-pressed="false">1re personne</button>
@@ -55,12 +62,6 @@
 <div><button data-key="brake">Frein</button><button data-key="jump">Saut</button><button data-key="pedal" aria-label="Pédaler">↑</button></div>
 </div>
 </section>
-<section id="summit" hidden>
-<div class="tag"><i></i> Sommet • Départ de spéciale</div>
-<div class="between"><button id="prev" aria-label="Piste précédente">‹</button><div id="nextName"></div><button id="next" aria-label="Piste suivante">›</button></div>
-<button class="primary" id="launch">Partir <span>➜</span></button>
-<button id="home">Retour au menu</button>
-</section>
 <dialog id="panel" aria-labelledby="heading">
 <div class="tag"><i></i> GRAVITY DH</div><h2 id="heading"></h2>
 <div id="summary"></div>
@@ -78,6 +79,6 @@
 </div>
 <button id="board" class="primary" hidden>Prendre le télésiège &nbsp; ↑</button>
 <button id="continue" class="primary"></button>
-<button id="retry">Recommencer</button><button id="back">Choisir une piste</button>
+<button id="retry">Recommencer</button><button id="back">Plan des pistes</button>
 </dialog>
 </body></html>
