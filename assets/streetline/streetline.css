@@ -2,3 +2,5 @@
 @media(max-height:500px) and (orientation:landscape){#world{height:calc(100dvh - 50px);min-height:300px}.menu{padding:10px 18px}.menu h1{font-size:2rem;margin:5px 0}.menu p{margin:5px 0;font-size:.72rem}.menu button{padding:7px}.menu .eyebrow,.menu .disclaimer,.title-mark{display:none}.mission p{display:none}.vitals{bottom:9px;left:125px;width:130px}#joystick{width:90px;height:90px;bottom:10px}#sprint{left:115px;bottom:100px}}
 
 @media(pointer:coarse){#lock{display:none}}
+
+.stats .score b{color:#eccb78}.stats .score b::before{content:'● ';font-size:.75em;color:#d4a84e}.stats .score{border-left:1px solid #72858966;padding-left:9px}#escort[aria-pressed=true]{background:#536b46;border-color:#eccb78}@media(max-width:760px){.stats{gap:6px;flex-wrap:wrap}.stats .score{padding-left:6px}.stats b{font-size:.84rem}}
