@@ -1,0 +1,269 @@
+@font-face {
+  font-family: Race;
+  src: url(../../vtt/barlow.ttf);
+}
+* {
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+}
+body {
+  margin: 0;
+  background: #110d27;
+  color: white;
+  font: 600 16px system-ui;
+  overflow: hidden;
+}
+canvas,
+#hud,
+#overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 3%;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 3;
+}
+a,
+button,
+#mode,
+.data,
+#dash,
+#guide:not(:empty) {
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #100e26db;
+  border: 1px solid #ffffff42;
+  color: white;
+  text-decoration: none;
+  font: bold 14px system-ui;
+}
+#mode {
+  margin-right: auto;
+  color: #6afaff;
+  letter-spacing: 1px;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+.active,
+button.down {
+  border-color: #52fdff;
+  color: #52fdff;
+}
+#overlay {
+  background: linear-gradient(90deg, #09081bf5, #100b2dc9 30%, transparent 73%);
+  display: flex;
+  align-items: center;
+  padding: 70px 6% 20px;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#overlay > div {
+  max-width: min(420px, 46vw);
+  margin-block: auto;
+}
+h1 {
+  font:
+    clamp(54px, 8.5vw, 142px) / 0.82 Race,
+    sans-serif;
+  margin: 19px 0 23px;
+  text-transform: uppercase;
+}
+i,
+label,
+#best {
+  color: #50f6ff;
+}
+label {
+  letter-spacing: 0.23em;
+  font-size: 12px;
+}
+small {
+  font-size: 13px;
+  color: #d4d7ed;
+  line-height: 1.55;
+}
+#start {
+  background: #ff467a;
+  color: white;
+  font: bold 19px system-ui;
+  padding: 14px 26px;
+  margin-top: 12px;
+  border: 0;
+}
+.data,
+#dash,
+#map,
+#lights,
+#pit,
+#guide {
+  position: absolute;
+}
+.data {
+  top: 68px;
+  left: 3%;
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#place {
+  font: 34px Race;
+  color: #57fcff;
+}
+#map {
+  inset: 60px 3% auto auto;
+  width: clamp(110px, 17vw, 210px);
+  height: auto;
+}
+#dash {
+  bottom: 4%;
+  right: 3%;
+  text-align: right;
+  font-size: 12px;
+}
+#speed {
+  font: 48px/0.9 Race;
+}
+#rubber {
+  margin-top: 5px;
+}
+meter {
+  width: 78px;
+}
+#guide,
+#lights {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  top: 15%;
+  text-shadow: 0 2px 6px #000;
+}
+#guide {
+  color: #ffdc7f;
+}
+#lights {
+  top: 26%;
+  font: 100px Race;
+}
+#pit {
+  bottom: 4%;
+  left: 3%;
+}
+.touch {
+  display: none;
+  position: absolute;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 3%;
+  right: 3%;
+  gap: 7px;
+}
+.touch button {
+  width: clamp(56px, 13vw, 90px);
+  height: clamp(56px, 11vh, 85px);
+  font-size: 18px;
+}
+[data-key="brake"] {
+  margin-left: auto;
+  background: #ae2152e0;
+}
+[data-key="gas"] {
+  background: #166a73eb;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .touch {
+    display: flex;
+  }
+  #pit,
+  #dash {
+    bottom: calc(clamp(56px, 11vh, 85px) + 22px + env(safe-area-inset-bottom));
+  }
+  #speed {
+    font-size: 31px;
+  }
+}
+@media (max-width: 700px) {
+  #overlay {
+    background: linear-gradient(0deg, #09081bf5, #100b2dcc 48%, transparent);
+    align-items: end;
+    padding: 54px 5% 4%;
+  }
+  #overlay > div {
+    max-width: 100%;
+    margin: auto 0 0;
+  }
+  header > *,
+  #mode,
+  .data,
+  #dash,
+  #guide:not(:empty) {
+    padding: 7px;
+    font-size: 11px;
+  }
+  #guide {
+    top: 24%;
+  }
+  #levels button {
+    padding: 9px;
+  }
+  #mode {
+    letter-spacing: 0;
+  }
+  #map {
+    width: 100px;
+  }
+}
+@media (max-height: 560px) {
+  #overlay {
+    padding: 51px 4% 5px;
+  }
+  #overlay > div {
+    max-width: 490px;
+    margin: 0 auto auto 0;
+  }
+  h1 {
+    font-size: 41px;
+    margin: 5px 0;
+  }
+  br {
+    display: none;
+  }
+  p {
+    margin: 6px 0;
+  }
+  small {
+    font-size: 11px;
+  }
+  #start {
+    padding: 9px;
+    margin: 6px 0;
+    font-size: 16px;
+  }
+  #guide {
+    top: 14%;
+  }
+  .data {
+    top: 56px;
+  }
+  #map {
+    width: 110px;
+  }
+  #lights {
+    font-size: 65px;
+  }
+  #place {
+    font-size: 24px;
+  }
+}

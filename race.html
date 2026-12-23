@@ -1,45 +1,73 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080d18"><title>Neon Circuit — MJEUX</title>
-<style>
-:root{color-scheme:dark;--cyan:#54eaff;--pink:#ff559e;--muted:#9cabc9}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#26365e,#10172a 42%,#080d18 80%);color:#f5f7ff;font-family:Inter,system-ui,sans-serif;padding:18px 12px 32px}.top,.shell{width:min(1100px,100%);margin:auto}.top{display:flex;justify-content:space-between;margin-bottom:20px}.back{color:#b4c3df;text-decoration:none}.brand,.eyebrow{color:var(--cyan);font-weight:900;letter-spacing:.18em}.brand{font-size:.75rem}.hero{text-align:center;margin:10px 0 22px}.eyebrow{font-size:.72rem}.hero h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.95;letter-spacing:-.07em;margin:10px 0;text-transform:uppercase}.hero p{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}.game{min-width:0;background:linear-gradient(145deg,#19243d,#0d1426);border:1px solid #405071;border-radius:20px;padding:12px;box-shadow:0 24px 70px #0008}.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.stat,.box{background:#080e1c;border:1px solid #293754;border-radius:12px;padding:9px 11px}.stat small{display:block;color:#8798b9;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase}.stat strong{display:block;font-size:1.15rem;margin-top:3px}.canvasbox{position:relative;overflow:hidden;border-radius:13px;background:#10251f}canvas{display:block;width:100%;height:auto;touch-action:none}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;background:#050914c9;backdrop-filter:blur(7px)}.panel{max-width:430px}.panel h2{font-size:clamp(1.7rem,5vw,2.7rem);margin:0 0 8px;text-transform:uppercase}.panel p,.box p{color:#c0cbe0;line-height:1.5}.settings{display:flex;justify-content:center;gap:8px;margin:15px 0;flex-wrap:wrap}.settings button,.action,.toolbar button,.touch button{border:1px solid #405477;background:#162440;color:#dceaff;padding:10px 14px;border-radius:999px;font-weight:800;cursor:pointer}.settings button.active{border-color:var(--cyan);color:var(--cyan)}.action{border:0;background:linear-gradient(90deg,#54eaff,#8b9cff);color:#07101d;padding:13px 28px;font-size:1rem}.side{display:grid;gap:12px}.box{background:linear-gradient(145deg,#18243c,#0c1425);border-color:#344462;border-radius:16px;padding:15px}.box h3{margin:0 0 10px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}.box p{margin:7px 0;color:#aab8d2;font-size:.82rem}.record{font-size:1.5rem;font-weight:900;color:var(--cyan)}.toolbar{display:flex;gap:8px;margin-top:10px}.toolbar button{flex:1;border-radius:10px;padding:9px}.touch{display:none;justify-content:space-between;gap:8px;margin-top:12px;user-select:none}.cluster{display:flex;gap:7px}.touch button{width:58px;height:55px;padding:4px;border-radius:13px;touch-action:none;font-size:.78rem}.touch .pedal{width:68px;background:#173c3d;border-color:#54eaff}.touch .brake{background:#4a2631;border-color:#ff7791}.help{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#94a4c2;font-size:.78rem;padding:11px 3px 1px}.key{border:1px solid #566887;border-radius:5px;padding:2px 6px;color:#fff}@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.touch{display:flex}.game{padding:8px}.stat{padding:7px}.stat strong{font-size:1rem}}@media(max-width:430px){body{padding:12px 7px}.box{padding:11px}.touch button{width:49px}.touch .pedal{width:61px}}
-</style></head><body>
-<div class="top"><a class="back" href="index.html">← Tous les jeux</a><span class="brand">MJEUX / ARCADE</span></div><header class="hero"><div class="eyebrow">CHAMPIONNAT ARCADE</div><h1>Neon Circuit</h1><p>Un circuit sinueux, des virages à négocier et un pilotage plus réaliste.</p></header>
-<main class="shell layout"><section class="game"><div class="hud"><div class="stat"><small>Tour</small><strong id="lap">0 / 3</strong></div><div class="stat"><small>Position</small><strong id="place">4e / 4</strong></div><div class="stat"><small>Vitesse</small><strong id="speed">0 km/h</strong></div><div class="stat"><small>Chrono</small><strong id="time">00:00.00</strong></div></div>
-<div class="canvasbox"><canvas id="track" width="1000" height="680" aria-label="Circuit automobile vu du dessus"></canvas><div class="overlay" id="overlay"><div class="panel"><div class="eyebrow">MJEUX GRAND PRIX</div><h2 id="message">Prêt à prendre le départ ?</h2><p id="details">Accélère en ligne droite, freine avant les virages et tourne progressivement pour garder la trajectoire.</p><div class="settings" id="difficulty"><button data-level="easy">FACILE</button><button class="active" data-level="normal">NORMAL</button><button data-level="hard">DIFFICILE</button></div><button class="action" id="start">LANCER LA COURSE</button></div></div></div>
-<div class="touch"><div class="cluster"><button data-key="left">◀</button><button data-key="right">▶</button></div><div class="cluster"><button class="brake" data-key="brake">FREIN</button><button class="pedal" data-key="gas">GAZ</button></div></div><div class="toolbar"><button id="pause">Ⅱ Pause</button><button id="restart">↻ Recommencer</button><button id="sound">♪ Son : non</button></div><div class="help"><span><b class="key">↑ / W</b> Accélérer · <b class="key">↓ / S</b> Freiner</span><span><b class="key">← → / A D</b> Tourner · <b class="key">R</b> Recommencer</span></div></section>
-<aside class="side"><div class="box"><h3>Meilleur temps</h3><div class="record" id="best">--:--.--</div><p>Record enregistré sur cet appareil.</p></div><div class="box"><h3>Conduite</h3><p><b>GAZ :</b> accélération progressive jusqu'à la vitesse maximale.</p><p><b>FREIN :</b> ralentissement marqué avant les virages.</p><p><b>DIRECTION :</b> la voiture pivote réellement à gauche et à droite.</p></div><div class="box"><h3>Conseil pilote</h3><p>Freine avant le virage, relâche le frein en tournant puis réaccélère en sortie.</p></div><div class="box"><h3>Difficulté</h3><p id="levelLabel">Normal — adversaires équilibrés.</p></div></aside></main>
-<script>
-(()=>{const canvas=document.getElementById('track'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id),W=1000,H=680,TAU=Math.PI*2,ROAD=112;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=t=>{let m=Math.floor(t/60),s=(t%60).toFixed(2).padStart(5,'0');return String(m).padStart(2,'0')+':'+s};
-const levels={easy:{ai:[.72,.75,.78],name:'Facile'},normal:{ai:[.79,.82,.85],name:'Normal'},hard:{ai:[.87,.90,.93],name:'Difficile'}};
-const anchors=[ [500,570],[730,555],[850,470],[835,300],[710,175],[520,120],[330,145],[160,235],[125,390],[220,520],[380,545] ];
-let path=[],lengths=[],total=0;
-function buildPath(){path=[];lengths=[];total=0;const n=anchors.length;for(let i=0;i<n;i++){let p0=anchors[(i-1+n)%n],p1=anchors[i],p2=anchors[(i+1)%n],p3=anchors[(i+2)%n];for(let j=0;j<70;j++){let t=j/70,t2=t*t,t3=t2*t;let x=.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3);let y=.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);path.push({x,y})}}for(let i=0;i<path.length;i++){let a=path[i],b=path[(i+1)%path.length],d=Math.hypot(b.x-a.x,b.y-a.y);lengths.push(d);total+=d}}
-function pointAt(s){s=((s%total)+total)%total;let i=0;while(i<lengths.length-1&&s>lengths[i]){s-=lengths[i];i++}let a=path[i],b=path[(i+1)%path.length],t=s/lengths[i],x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;let angle=Math.atan2(b.y-a.y,b.x-a.x);return{x,y,angle}}
-function car(x,y,a,color,scale=1,player=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);ctx.shadowColor=color;ctx.shadowBlur=player?18:9;ctx.fillStyle='#080b12';ctx.fillRect(-22,-14,46,29);ctx.fillStyle=color;ctx.fillRect(-19,-12,39,24);ctx.fillStyle='#17283d';ctx.fillRect(-5,-9,15,18);ctx.fillStyle='#eafaff';ctx.fillRect(14,-8,4,6);ctx.fillRect(14,2,4,6);ctx.fillStyle='#ff496f';ctx.fillRect(-19,-9,3,6);ctx.fillRect(-19,3,3,6);if(player){ctx.fillStyle='#fff';ctx.fillRect(7,-2,7,4)}ctx.restore()}
-function roadStroke(width,color){ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
-function drawTrack(){ctx.fillStyle='#173524';ctx.fillRect(0,0,W,H);for(let i=0;i<90;i++){let x=(i*173)%W,y=(i*239)%H;ctx.fillStyle=i%2?'#1e402e':'#254a35';ctx.beginPath();ctx.arc(x,y,2+i%3,0,TAU);ctx.fill()}roadStroke(ROAD+22,'#dbe1e8');roadStroke(ROAD,'#343d4b');roadStroke(3,'#f4f6fa');ctx.save();ctx.setLineDash([22,18]);roadStroke(3,'#e5e7eb');ctx.restore();ctx.fillStyle='#a6b4bd';ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillText('NEON CIRCUIT',500,340);ctx.font='13px system-ui';ctx.fillText('MJEUX GRAND PRIX',500,362);let p=pointAt(0);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);for(let i=0;i<10;i++){ctx.fillStyle=i%2?'#111827':'#fff';ctx.fillRect(-5,-ROAD/2+i*11,10,11)}ctx.restore()}
-let level='normal',keys={},cars=[],player,running=false,paused=false,elapsed=0,last=0,raf=0,boost=100,soundOn=false,audio=null,finished=false;
-function carPos(c){let p=pointAt(c.s),nx=-Math.sin(p.angle),ny=Math.cos(p.angle);return{x:p.x+nx*c.offset,y:p.y+ny*c.offset,angle:p.angle}}
-function draw(){drawTrack();cars.slice(1).forEach(c=>{let p=carPos(c);car(p.x,p.y,p.angle,c.color,.9)});let p=carPos(player);car(p.x,p.y,p.angle+player.yaw,player.color,1.08,true)}
-function updateBest(){let v=Number(localStorage.getItem('neonCircuitBest')||0);$('best').textContent=v?fmt(v):'--:--.--'}
-function reset(){let ai=levels[level].ai;player={s:0,offset:0,speed:0,yaw:0,color:'#54eaff',progress:0};cars=[player,{s:total-105,offset:-25,speed:0,color:'#ff559e',rate:ai[0],progress:0},{s:total-205,offset:24,speed:0,color:'#ffd166',rate:ai[1],progress:0},{s:total-305,offset:40,speed:0,color:'#a78bfa',rate:ai[2],progress:0}];elapsed=0;boost=100;finished=false;keys={};$('lap').textContent='0 / 3';$('place').textContent='4e / 4';$('speed').textContent='0 km/h';$('time').textContent='00:00.00';draw();updateBest()}
-function beep(freq=440,duration=.07){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.035;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration)}catch(e){}}
-function start(){cancelAnimationFrame(raf);reset();$('overlay').style.display='none';running=true;paused=false;$('pause').textContent='Ⅱ Pause';$('start').style.display='none';$('difficulty').style.display='none';let count=3;$('overlay').style.display='grid';const tick=()=>{if(!running)return;if(count){$('message').textContent=count;beep(300+count*100);count--;setTimeout(tick,650)}else{$('overlay').style.display='none';$('start').style.display='inline-block';$('difficulty').style.display='flex';last=performance.now();raf=requestAnimationFrame(loop)}};tick()}
-function endRace(){running=false;finished=true;let old=Number(localStorage.getItem('neonCircuitBest')||0);if(!old||elapsed<old)localStorage.setItem('neonCircuitBest',String(elapsed));updateBest();$('message').textContent='Course terminée !';$('details').textContent='Temps : '+fmt(elapsed)+' · Reprends le volant pour améliorer ton chrono.';$('start').textContent='REJOUER';$('start').style.display='inline-block';$('difficulty').style.display='flex';$('overlay').style.display='grid';beep(660,.25)}
-function pause(){if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Reprendre':'Ⅱ Pause';if(paused){cancelAnimationFrame(raf);$('message').textContent='Pause';$('details').textContent='La course est suspendue.';$('start').textContent='REPRENDRE';$('start').style.display='inline-block';$('difficulty').style.display='none';$('overlay').style.display='grid'}else{$('overlay').style.display='none';last=performance.now();raf=requestAnimationFrame(loop)}}
-function loop(now){if(!running||paused)return;let dt=Math.min((now-last)/1000,.035);last=now;update(dt);if(running&&!paused)raf=requestAnimationFrame(loop)}
-function update(dt){elapsed+=dt;let gas=keys.gas||keys.ArrowUp||keys.w||keys.W,brake=keys.brake||keys.ArrowDown||keys.s||keys.S,left=keys.left||keys.ArrowLeft||keys.a||keys.A,right=keys.right||keys.ArrowRight||keys.d||keys.D;
-if(gas)player.speed+=105*dt;else player.speed-=10*dt;if(brake)player.speed-=220*dt;player.speed=clamp(player.speed,0,245);
-let steer=(right?1:0)-(left?1:0),speedFactor=.35+player.speed/245;player.yaw+=(steer*.58*speedFactor-player.yaw*3.4)*dt;player.offset+=steer*(40+player.speed*.24)*dt;player.offset*=Math.pow(.996,dt*60);player.offset=clamp(player.offset,-ROAD*.43,ROAD*.43);
-let grip=1-Math.min(.6,Math.abs(player.yaw)*.55);player.s+=player.speed*grip*dt;player.progress+=player.speed*grip*dt;
-if(Math.abs(player.offset)>ROAD*.39){player.speed=Math.max(0,player.speed-95*dt)}
-let lap=Math.floor(player.progress/total);$('lap').textContent=Math.min(lap,3)+' / 3';if(lap>=3){endRace();return}
-cars.slice(1).forEach(c=>{c.speed=c.rate*105;c.s+=c.speed*dt;c.progress+=c.speed*dt;c.offset+=Math.sin(elapsed*1.4+c.rate*9)*dt*3});
-let rank=[...cars].sort((a,b)=>b.progress-a.progress).indexOf(player)+1;$('place').textContent=rank===1?'1er':rank+'e / 4';$('speed').textContent=Math.round(player.speed*.92)+' km/h';$('time').textContent=fmt(elapsed);draw()}
-$('start').addEventListener('click',()=>{if(paused){paused=false;$('overlay').style.display='none';$('pause').textContent='Ⅱ Pause';last=performance.now();raf=requestAnimationFrame(loop)}else start()});$('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent='♪ Son : '+(soundOn?'oui':'non');if(soundOn)beep()});
-document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;document.querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));$('levelLabel').textContent=levels[level].name+' — adversaires adaptés.'}));
-window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key.toLowerCase()==='r')start();if(e.key==='Escape')pause()});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>keys={});
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-buildPath();reset()})();
-</script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Neon Circuit 3D — MJEUX</title>
+    <link rel="stylesheet" href="assets/neon/style.css" />
+    <script defer src="vtt/three.min.js"></script>
+    <script defer src="assets/neon/physics.js"></script>
+    <script defer src="assets/neon/view.js"></script>
+    <script defer src="assets/neon/race.js"></script>
+  </head>
+  <body>
+    <canvas id="track" aria-label="Circuit du port, course de GT"></canvas>
+    <header>
+      <a href="index.html">← MJEUX</a><span id="mode"></span
+      ><button id="sound">Son OFF</button><button id="view">Vue · V</button
+      ><button id="pause">Pause</button>
+    </header>
+    <main hidden id="hud">
+      <div class="data">
+        <b id="place"></b><span id="lap"></span><span id="time"></span>
+      </div>
+      <canvas id="map" width="320" height="230"></canvas>
+      <div id="dash">
+        <strong id="speed"></strong> KM/H
+        <div id="rubber">
+          Pneus
+          <meter
+            id="grip"
+            min="0"
+            max="100"
+            low="35"
+            high="70"
+            optimum="100"
+          ></meter>
+        </div>
+      </div>
+      <p id="guide"></p>
+      <div id="lights"></div>
+      <button id="pit">Stand · P</button>
+      <div class="touch">
+        <button data-key="left">◀</button><button data-key="right">▶</button
+        ><button data-key="brake">Frein</button
+        ><button data-key="gas">Gaz</button>
+      </div>
+    </main>
+    <section id="overlay">
+      <div>
+        <label>GRAND PRIX &nbsp; / &nbsp; PORT AZUR</label>
+        <h1 id="message">NEON<br /><i>CIRCUIT</i></h1>
+        <p id="details">3 tours · 4 GT · Départ au crépuscule</p>
+        <div id="levels">
+          <button data-level="0">Facile</button
+          ><button data-level="1" class="active">Normal</button
+          ><button data-level="2">Difficile</button>
+        </div>
+        <button id="start">Lancer la course &nbsp; ➜</button>
+        <button id="restart" hidden>Recommencer</button>
+        <p id="best"></p>
+        <small
+          >↑↓ ou Z/S · Gaz et frein &nbsp; / &nbsp; ← → ou Q/D · Direction<br />Anticipe
+          les courbes. Demande le stand avant la ligne pour changer les pneus.
+          Arrêt automatique de 2,5 s.<br />Échap · Pause &nbsp; / &nbsp; R ·
+          Recommencer</small
+        >
+      </div>
+    </section>
+  </body>
+</html>
