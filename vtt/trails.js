@@ -128,12 +128,24 @@ const trails=[
       hazards.push({s,u,r,root});
     }
   });
-  return {id,rank,name,color,level,hex,length,drop,width,info,gaps,tech,hazards,grade,center,slope,
+  // Checkpoints are on clear ground, outside features and their approach zones.
+  const gates=[];
+  for(let target=110;target<length-52;target+=110){
+    let best=null,score=Infinity;
+    for(let s=target-42;s<=Math.min(length-40,target+42);s++){
+      if(s-(gates.at(-1)||0)<55||modules.some(m=>s>m.s-10&&s<m.end+6)
+        ||gaps.some(g=>s>g.s-30&&s<g.s+g.w+13)||hazards.some(o=>Math.abs(s-o.s)<4))continue;
+      const weight=Math.abs(target-s)+Math.abs(curve(s))*450;
+      if(weight<score){score=weight;best=s}
+    }
+    if(best!==null)gates.push(best);
+  }
+  return {gates,id,rank,name,color,level,hex,length,drop,width,info,gaps,tech,hazards,grade,center,slope,
     curve,base,forest,ground,surface,modules,moduleAt,deck,onDeck,incline,special,chute};
 });
 
 function newRide(track){
-  return {track,phase:'race',s:-9,u:0,v:5,side:0,y:track.surface(-9),lift:0,logOff:false,logs:0,vy:0,air:false,steer:0,lean:0,
+  return {track,check:0,logCount:0,split:0,phase:'race',s:-9,u:0,v:5,side:0,y:track.surface(-9),lift:0,logOff:false,logs:0,vy:0,air:false,steer:0,lean:0,
     kick:0,pop:0,cool:0,time:0,falls:0,cleared:0,top:0,wait:0,message:'',until:0};
 }
 function signal(b,message,duration=1){
@@ -151,9 +163,10 @@ function step(b,k,dt){
     b.wait-=dt;
     if(b.wait<=0){
       b.time+=3;
-      b.s=Math.max(0,b.s-31);
-      for(const g of t.gaps) if(b.s>g.s-17&&b.s<g.s+g.w+9)b.s=g.s-24;
-      b.logs=Math.min(b.logs,t.modules.filter(m=>m.type==='log'&&m.end<b.s).length);
+      b.s=t.gates[b.check-1]||0;
+      b.logs=b.logCount;b.eye=t.surface(b.s);b.cool=0;
+      k.jump=false;
+      signal(b,b.check?'Retour au contrôle '+b.check:'Retour au départ',1.2);
       b.cleared=t.gaps.filter(g=>g.s+g.w<b.s).length;
       Object.assign(b,{v:7,side:0,u:0,air:false,y:t.surface(b.s),logOff:false,steer:0,lean:0,kick:0,vy:0,pop:0});
     }
@@ -227,6 +240,10 @@ function step(b,k,dt){
     }
   }
   if(!b.air)b.y=ground;
+  if(b.s>=t.gates[b.check]){
+    b.check++;b.logCount=b.logs;b.split=b.time;
+    signal(b,'Contrôle '+b.check+' / '+t.gates.length+' · '+b.time.toFixed(2)+' s',1.5);
+  }
   for(const o of t.hazards){
     if(previous<o.s&&b.s>=o.s&&Math.abs(b.u-o.u)<o.r+.1&&b.y-ground<(o.root?.115:o.r*1.25)){
       b.v*=o.root?.94:.85;b.kick=o.root?.07:.105;

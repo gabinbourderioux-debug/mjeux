@@ -130,11 +130,11 @@ async function makeCompat(canvas){
         c.textAlign='center';c.fillStyle='#ffffff';c.font='bold '+k*.78+'px Arial';
         c.fillText('TÉLÉSIÈGE',p.x,p.y-5.8*k);
       }
-      if(i===t.length||i===0){
+      if(i===t.length||i===0||t.gates.includes(i)){
         const p=project(i,0,t.surface(i)),w=(half+.55)*p.k;
         c.fillStyle='#161e19';c.fillRect(p.x-w,p.y-p.k*4,2*w,p.k);
         for(const a of [-w,w])c.fillRect(p.x+a,p.y-p.k*4,p.k*.16,4*p.k);
-        c.textAlign='center';c.fillStyle='#fff';c.font='bold '+p.k*.59+'px Arial';c.fillText(i===0?'SPÉCIALE 0'+(t.id+1):'ARRIVÉE',p.x,p.y-p.k*3.29,w*1.8);
+        c.textAlign='center';c.fillStyle='#fff';c.font='bold '+p.k*.59+'px Arial';c.fillText(t.gates.includes(i)?'CONTRÔLE '+(t.gates.indexOf(i)+1):i===0?'SPÉCIALE 0'+(t.id+1):'ARRIVÉE',p.x,p.y-p.k*3.29,w*1.8);
       }
       far=near;
     }

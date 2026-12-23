@@ -227,6 +227,15 @@ function objects(group,t,maps,start,shadow){
     sign.position.z+=w>3?.255:.105;sign.userData.ownMap=true;
   }
   const here=s=>s>=start&&s<start+48;
+  t.gates.forEach((s,i)=>{
+    if(!here(s))return;
+    const x=t.center(s),y=t.surface(s),width=t.width+.28;
+    for(const dir of [-1,1]){
+      block('white',x+dir*width,y+1.5,-s,.12,4.4,.12);
+      block('paint',x+dir*width,y+2.55,-s,.17,1.12,.17);
+    }
+    board(s,0,y+3.46,width*2+.18,.58,'CONTRÔLE   '+(i+1),'#106857');
+  });
   for(let s=start;s<start+48;s+=12){
     if(s<10||s>t.length-1||t.moduleAt(s)||t.gaps.some(g=>s>=g.s&&s<=g.s+g.w))continue;
     for(const dir of [-1,1]){
@@ -338,7 +347,7 @@ function makeWorld(maps){
     if(lift)disposeGroup(lift);
     lift=null;
   }
-  function update(b){
+  function update(b,chase){
     const t=b.track,riding=b.phase==='lift',sight=riding?liftPosition(b):b.s;
     if(!lift){lift=makeLift(t);scene.add(lift)}
     lift.userData.move(sight,b);
@@ -367,6 +376,13 @@ function makeWorld(maps){
       const pitch=-Math.atan(grade)-(.075+.072*smooth(s/9))+clamp(tilt,-.098,.089);
       camera.position.set(x,(b.eye??b.y)+1.54-b.kick,-s);
       camera.rotation.set(pitch+(b.air?b.vy*.015:0),-Math.atan((t.center(s+6)-t.center(s))/6+b.side*.047),-b.lean*.64,'YXZ');
+    }
+    if(!riding&&chase){
+      const s=b.s,x=t.center(s)+b.u,heading=Math.atan(t.slope(s)*.86+b.side*.036);
+      const distance=camera.aspect<.87?4.7:3.85;
+      const back=s-distance*Math.cos(heading);
+      camera.position.set(x-distance*Math.sin(heading)+.58,Math.max(t.surface(back)+2.05,(b.eye??b.y)+2.16+t.incline(s)*distance),-back);
+      camera.lookAt(x+Math.sin(heading)*2.7,(b.eye??b.y)+1.21-t.incline(s)*2.7,-s-2.7*Math.cos(heading));
     }
     sky.position.copy(camera.position);sky.position.y-=8;
   }

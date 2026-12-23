@@ -12,7 +12,7 @@ Les six tracés partent d’une plateforme au sommet. Le chrono se déclenche au
 
 Sur **La Traverse** (rouge, 1 320 m) et **Le Couloir** (noire, 1 600 m), relâche la direction pour te stabiliser sur le tronc, monte sur le mur extérieur en virage et garde de l’élan sur les canadiennes. Ces passerelles surélevées débouchent sur un saut avec réception en contrebas. Les sections cassantes sont signalées avant les dalles.
 
-Le meilleur temps de chaque piste est enregistré dans le navigateur. Les chutes entraînent une pénalité de trois secondes et un retour en amont.
+Le meilleur temps de chaque piste est enregistré dans le navigateur. Chaque portique de contrôle mémorise le passage sur la piste. Une chute ou un retour volontaire (C ou ↺) ajoute trois secondes et ramène au dernier contrôle. En 3D, V alterne la vue de poursuite et le guidon. En mode compatible, la vue reste au guidon.
 
 ## Exécution
 

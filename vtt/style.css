@@ -52,6 +52,10 @@ dialog .primary{justify-content:center;height:49px}
 #hud{touch-action:none;background:linear-gradient(#0006,transparent 19%,transparent 80%,#0007);text-shadow:0 2px 6px #000b}
 #top{margin:20px 3vw 11px;gap:20px}#route{margin-right:auto;display:flex;align-items:center;gap:10px}
 #time{font-variant-numeric:tabular-nums;font-size:19px}
+#rideTools{position:absolute;right:3vw;top:86px;display:flex;gap:6px}
+#rideTools button{background:#121c18cc;padding:11px;border:1px solid #fff6;border-radius:8px;font-size:13px;font-weight:bold}
+#rideTools button:disabled{opacity:.64}
+@media(max-width:760px),(max-height:510px){#rideTools{top:auto;bottom:108px}#rideTools button{font-size:11px}}
 #line{margin:0 3vw;height:4px;background:#0005;border-radius:3px;overflow:hidden}
 #progress{height:100%;background:var(--lime);transform-origin:left}
 #speed{position:absolute;bottom:5vh;left:3vw}

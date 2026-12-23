@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let selected=0,ride,renderer,world,bike,mode='menu',last=0,lag=0,keys={},sound=true;
+let rider,chase=true;
 let audio,wind,gravel,compat,animation;
 const panel=$('panel'), startButton=$('start');
 function chrono(s){
@@ -61,7 +62,7 @@ function resize(){
     compat.resize();if(ride)draw();return;
   }
   if(!renderer||!world)return;
-  const ratio=Math.min(window.devicePixelRatio,1.65,Math.sqrt(2350000/(innerWidth*innerHeight)));
+  const ratio=Math.min(window.devicePixelRatio,1.65,Math.sqrt(1690000/(innerWidth*innerHeight)));
   renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);
   world.camera.aspect=innerWidth/innerHeight;world.camera.updateProjectionMatrix();
   if(ride)draw();
@@ -69,9 +70,11 @@ function resize(){
 window.addEventListener('resize',resize);
 function draw(){
   if(compat){compat.draw(ride);return}
-  world.update(ride);bike.update(ride,world.camera.aspect,keys.brake);
+  world.update(ride,chase);
+  rider.update(ride,keys.brake,keys.pedal,chase&&ride.phase!=='lift');
+  if(!chase)bike.update(ride,world.camera.aspect,keys.brake);
   renderer.clear();renderer.render(world.scene,world.camera);
-  if(ride.phase!=='lift'){renderer.clearDepth();renderer.render(bike.scene,bike.camera)}
+  if(!chase&&ride.phase!=='lift'){renderer.clearDepth();renderer.render(bike.scene,bike.camera)}
 }
 function resetInput(){
   keys={};document.querySelectorAll('.down').forEach(el=>el.classList.remove('down'));
@@ -87,14 +90,33 @@ async function start(){
       const canvas=$('scene');
       // Loose local files cannot be uploaded to a WebGL texture in many browsers.
       const loose=location.protocol==='file:'&&!window.embeddedMaps;
-      const context=!loose&&canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
+      let context;
+      try{
+        if(!loose&&!location.search.includes('compat=1'))context=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
+      }catch{}
+
       if(!context){
         compat=await makeCompat(canvas);
       }else{
+        try{
         renderer=new T.WebGLRenderer({canvas,context});
         renderer.autoClear=false;
         const maps=await loadMaps();
-        world=makeWorld(maps);bike=makeBike();
+        world=makeWorld(maps);bike=makeBike();rider=makeRider(world.scene);
+        canvas.addEventListener('webglcontextlost',async e=>{
+          e.preventDefault();
+          const active=mode==='run';
+          if(active)show('pause');
+          const replacement=canvas.cloneNode();canvas.replaceWith(replacement);
+          compat=await makeCompat(replacement);
+          resize();if(ride)hud();
+        },{once:true});
+        }catch(error){
+          console.warn('Vue compatible activée',error);
+          const replacement=canvas.cloneNode();canvas.replaceWith(replacement);
+          world=null;
+          compat=await makeCompat(replacement);
+        }
       }
       resize();
     }
@@ -181,6 +203,11 @@ function hud(){
   const lift=b.phase==='lift',approaching=b.phase==='approach';
   $('hud').classList.toggle('riding',lift);
   $('skip').hidden=!lift;
+  $('rideTools').hidden=lift;
+  $('bikeView').hidden=!!compat;
+  $('return').disabled=approaching||b.s<0||b.wait>0;
+  const count='↺  '+b.check+'/'+t.gates.length;
+  if($('return').textContent!==count)$('return').textContent=count;
   const label=lift?'Télésiège des Crêtes':approaching?'Gare aval':t.name;
   if($('route').textContent!==label)
     $('route').innerHTML='<span class="badge" style="--color:'+(lift?'#d2ff43':t.hex)+'"></span>'+label;
@@ -231,6 +258,14 @@ function frame(now){
   if(b.phase==='approach'&&b.s>=t.length+liftEnd)show('done');
   else animation=requestAnimationFrame(frame);
 }
+$('bikeView').onclick=()=>{
+ if(mode!=='run'||compat)return;
+ chase=!chase;
+ $('bikeView').textContent=chase?'Guidon · V':'Vélo · V';
+};
+$('return').onclick=()=>{
+ if(mode==='run'&&ride.phase==='race'&&ride.s>=0&&ride.wait<=0)crash(ride,'Retour au contrôle');
+};
 const actions={ArrowLeft:'left',KeyA:'left',KeyQ:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'pedal',KeyW:'pedal',KeyZ:'pedal',ArrowDown:'brake',KeyS:'brake',Space:'jump'};
 addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -249,6 +284,8 @@ addEventListener('keydown',e=>{
   if(actions[e.code]){e.preventDefault();keys[actions[e.code]]=true}
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();show('pause')}
   if(e.code==='KeyR')start();
+  if(e.code==='KeyV')$('bikeView').click();
+  if(e.code==='KeyC')$('return').click();
 });
 addEventListener('keyup',e=>{if(actions[e.code])keys[actions[e.code]]=false});
 addEventListener('blur',()=>{if(mode==='run')show('pause')});
