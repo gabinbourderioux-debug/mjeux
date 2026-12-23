@@ -298,3 +298,6 @@ for(const btn of document.querySelectorAll('[data-key]')){
   btn.onlostpointercapture=()=>{if(btn.dataset.key!=='jump')keys[btn.dataset.key]=false;btn.classList.remove('down')};
   btn.oncontextmenu=e=>e.preventDefault();
 }
+
+startButton.firstChild.textContent='Lancer la descente ';
+startButton.disabled=false;

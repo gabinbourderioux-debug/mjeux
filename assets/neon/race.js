@@ -237,3 +237,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+$("start").textContent = "Lancer la course   ➜";
+$("start").disabled = false;

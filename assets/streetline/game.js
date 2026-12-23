@@ -1549,3 +1549,5 @@ $("compatMode").onclick = () => {
   drawFrame();
   say("Rendu 3D compatible activé.", 2);
 };
+
+$("playWaves").disabled = $("playFree").disabled = false;
