@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101410">
 <title>Gravity DH • VTT de descente | Mjeux</title>
-<link rel="stylesheet" href="vtt/style.css?v=3">
+<link rel="stylesheet" href="vtt/style.css?v=5">
 <script defer src="vtt/three.min.js"></script>
 <script defer src="vtt/trails.js?v=3"></script>
 <script defer src="vtt/park.js?v=3"></script>
 <script defer src="vtt/world.js?v=3"></script>
 <script defer src="vtt/bike.js"></script>
 <script defer src="vtt/rider.js"></script>
-<script defer src="vtt/compat.js?v=3"></script>
-<script defer src="vtt/game.js?v=4"></script>
+<script defer src="vtt/compat.js?v=5"></script>
+<script defer src="vtt/game.js?v=5"></script>
 </head>
 <body>
-<canvas id="scene" aria-label="Vue depuis le guidon du VTT"></canvas>
+<canvas id="scene" aria-label="Descente en VTT"></canvas>
 <main id="menu">
 <header>
 <a href="index.html" class="brand"><svg viewBox="0 0 52 32" width="48" aria-hidden="true"><path fill="currentColor" d="M0 29 20 2l7 10-5 7-3-5L9 29zm15 0L34 2l18 27H30l5-7h4l-5-8-10 15Z"/></svg> MJEUX</a>
@@ -29,6 +29,11 @@
 <div class="between"><h2>Choisis ta piste</h2><button id="help">Commandes <b>?</b></button></div>
 <div id="tracks" role="group" aria-label="Difficulté"></div>
 <div id="features"></div>
+<div id="cameraChoice" role="group" aria-label="Vue de la caméra">
+  <span>Vue <kbd>V</kbd></span>
+  <button id="firstView" aria-pressed="false">1re personne</button>
+  <button id="thirdView" aria-pressed="true">3e personne</button>
+</div>
 <button class="primary" id="start" disabled>Chargement… <span>➜</span></button>
 <p id="error" role="alert"></p>
 </section>
@@ -41,7 +46,7 @@
 </div>
 <div id="line"><div id="progress"></div></div>
 <div id="notice"></div>
-<div id="rideTools"><button id="bikeView">Guidon · V</button><button id="return" aria-label="Retour au dernier contrôle, pénalité de trois secondes">↺ &nbsp; 0/0</button></div>
+<div id="rideTools"><button id="bikeView" aria-keyshortcuts="V">Vue 3e pers. ⇄ V</button><button id="return" aria-label="Retour au dernier contrôle, pénalité de trois secondes">↺ &nbsp; 0/0</button></div>
 <div id="speed"><strong>0</strong> KM/H</div>
 <div id="hint">← → &nbsp; Piloter &nbsp; · &nbsp; ↑ &nbsp; Pédaler &nbsp; · &nbsp; ↓ &nbsp; Freiner &nbsp; · &nbsp; Espace &nbsp; Sauter</div>
 <button id="skip" hidden>Passer la montée &nbsp; ↑</button>
@@ -64,7 +69,7 @@
 <div><span>Pédaler</span><kbd>↑</kbd> ou <kbd>Z</kbd></div>
 <div><span>Freiner</span><kbd>↓</kbd> ou <kbd>S</kbd></div>
 <div><span>Sauter</span><kbd>Espace</kbd></div>
-<div><span>Vue vélo / guidon en 3D</span><kbd>V</kbd></div>
+<div><span>Vue 1re ou 3e personne</span><kbd>V</kbd></div>
 <div><span>Dernier contrôle (+3 s)</span><kbd>C</kbd></div>
 <div><span>Pause / Recommencer</span><kbd>Échap</kbd> / <kbd>R</kbd></div>
 <p>La pente te lance. Contre le dérapage en virage et évite les pierres. Les tremplins te font décoller automatiquement. Pédale avant les gaps et saute au bord pour aller plus loin.</p>

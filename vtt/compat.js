@@ -65,24 +65,88 @@ async function makeCompat(canvas){
     line('#919c9c',.041*H,{x:0,y:H*.79},{x:W,y:H*.79});
     line('#1c242c',.052*H,{x:.29*W,y:H*.79},{x:.71*W,y:H*.79});
   }
-  function draw(b){
+  // Project an articulated bike and rider in the same camera as the track.
+  function drawRider(b,project,pedal,brake){
+    const t=b.track,x=t.center(b.s)+b.u;
+    const heading=Math.atan(t.slope(b.s)+b.side*.055);
+    const pitch=b.air?clamp(b.vy*.064,-.36,.32):
+      clamp(Math.atan((t.surface(b.s+.58,b.u)-t.surface(b.s-.58,b.u))/1.16),-.59,.53);
+    const cos=Math.cos,sin=Math.sin;
+    function point(lateral,height,forward){
+      const u=lateral*cos(b.lean)+height*sin(b.lean);
+      const h=height*cos(b.lean)-lateral*sin(b.lean);
+      const z=forward*cos(pitch)-h*sin(pitch);
+      const s=b.s+z*cos(heading)-u*sin(heading);
+      return project(s,x+u*cos(heading)+z*sin(heading)-t.center(s),b.y+h*cos(pitch)+forward*sin(pitch));
+    }
+    const ink='#141922',orange='#ff631f',lime='#d7ff38',steel='#b2bdc6';
+    const stroke=(color,r,...pts)=>line(color,Math.max(.8,pts[0].k*r),...pts);
+    function oval(p,w,h,color,angle=0){
+      c.beginPath();c.ellipse(p.x,p.y,w*p.k,h*p.k,angle,0,2*Math.PI);c.fillStyle=color;c.fill();
+    }
+    c.save();c.lineCap='round';c.lineJoin='round';
+    if(!b.air)oval(point(0,.025,0),.3,.115,'#21140866');
+    function wheel(z,angle){
+      const axle=point(0,.38,z);
+      const ring=Array.from({length:25},(_,i)=>{
+        const a=i*Math.PI/12,r=.348*sin(a);
+        return point(r*sin(angle),.38+.348*cos(a),z+r*cos(angle));
+      });
+      for(let i=0;i<10;i++){
+        const a=b.s/.38+i*Math.PI/5,r=.32*sin(a);
+        stroke('#555d68',.007,axle,point(r*sin(angle),.38+.32*cos(a),z+r*cos(angle)));
+      }
+      stroke(ink,.075,...ring);stroke('#484951',.023,...ring);
+      return axle;
+    }
+    const front=wheel(.64,b.steer*.21),compression=b.kick*.74+(brake?.04:0);
+    const head=point(0,1.08-compression,.4),crank=point(0,.4-compression,.01);
+    const seat=point(0,1.02-compression,-.28),rear=point(0,.38,-.64);
+    stroke('#e1aa3f',.055,front,head);
+    stroke(orange,.075,seat,head,crank,seat);
+    stroke(steel,.035,crank,rear,seat);
+    stroke(ink,.048,point(-.42,1.08-compression,.4),point(.42,1.08-compression,.4));
+    const hip=point(0,1.06-compression,-.24),shoulders=point(0,1.48-compression,.09);
+    const phase=pedal&&!b.air?b.s*.81:0;
+    for(const d of [-1,1]){
+      const foot=point(.155*d,.41+d*.146*sin(phase),d*.146*cos(phase));
+      const knee=point(.19*d,.73+d*.07*sin(phase),.18);
+      stroke(ink,.14,knee,foot);stroke('#31374b',.178,hip,knee);oval(foot,.084,.047,lime);
+      const hand=point(.34*d,1.08-compression,.4),elbow=point(.405*d,1.26-compression,.17);
+      stroke(ink,.115,elbow,hand);stroke(orange,.145,point(.166*d,1.48-compression,.09),elbow);
+    }
+    wheel(-.64,0);
+    stroke(orange,.45,hip,shoulders);
+    const bag=point(0,1.33-compression,-.13);
+    oval(bag,.173,.206,'#046ead',b.lean);oval(bag,.088,.118,lime,b.lean);
+    const helmet=point(0,1.69-compression,.18);
+    oval(helmet,.194,.205,ink);
+    oval(point(0,1.775-compression,.18),.195,.14,lime);
+    stroke(ink,.027,point(-.075,1.84-compression,.034),point(.075,1.84-compression,.034));
+    c.restore();
+  }
+  function draw(b,chase,pedal,brake){
     if(b.phase==='lift'){chairView(b);return}
     const t=b.track,W=canvas.width,H=canvas.height,F=H*.65;
-    const eye=(b.eye??b.y)+1.46-b.kick,dir=(t.center(b.s+7)-t.center(b.s))/7+b.side*.05;
-    const x=t.center(b.s)+b.u,top=H*.38,half=t.width,grade=t.incline(b.s);
+    const dir=(t.center(b.s+7)-t.center(b.s))/7+b.side*.05;
+    const back=chase?(W<H?4.9:4.15):0,origin=b.s-back;
+    const grade=t.incline(b.s),offset=chase?Math.min(.64,W/H*.65):0;
+    const eye=(b.eye??b.y)+(chase?2.26+grade*back:1.46-b.kick);
+    const x=t.center(b.s)+b.u-back*dir+offset,aim=dir-offset/(back+1.2);
+    const top=H*(chase?.34:.38),half=t.width;
     function project(s,u,y=t.ground(s,u)){
-      const d=Math.max(.35,s-b.s),k=F/d;
-      return {x:W*.5+(t.center(s)+u-x-d*dir)*k,y:top+(eye-y-grade*d)*k,k};
+      const d=Math.max(.35,s-origin),k=F/d;
+      return {x:W*.5+(t.center(s)+u-x-d*aim)*k,y:top+(eye-y-grade*d)*k,k};
     }
     function row(s){
       return [-65,-half,0,half,65].map(u=>project(s,u));
     }
-    c.save();c.translate(W/2,H/2);c.rotate(-b.lean*.42);c.translate(-W/2,-H/2);
+    c.save();c.translate(W/2,H/2);c.rotate(chase?0:-b.lean*.42);c.translate(-W/2,-H/2);
     c.fillStyle='#98c9e6';c.fillRect(-W,-H,3*W,3*H);
     const sw=Math.max(W*2.35,H*3.1);
     c.drawImage(img.alps,(W-sw)*.5-dir*sw*.12,top-sw*.151,sw,sw/3);
     let far=row(Math.floor(b.s)+123);
-    for(let i=Math.floor(b.s)+122;i>=Math.floor(b.s);i--){
+    for(let i=Math.floor(b.s)+122;i>=Math.floor(origin);i--){
       const near=row(i),forest=t.forest(i),rng=random(i*3757+t.id*167);
       const gap=t.gaps.find(g=>i>=g.s&&i<g.s+g.w),road=gap?.road;
       const ramp=t.gaps.some(g=>!g.canadian&&i<g.s&&i>=g.s-5)&&t.id;
@@ -139,6 +203,7 @@ async function makeCompat(canvas){
       far=near;
     }
     c.restore();
+    if(chase){drawRider(b,project,pedal,brake);return}
     // Handlebar, cables, gloves and sleeves.
     c.save();c.translate(W/2,H*.824+b.kick*H*.32);c.rotate(-b.lean*.29);
     const size=Math.min(W/960,H/510);c.scale(size,size);

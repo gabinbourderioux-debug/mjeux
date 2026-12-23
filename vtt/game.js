@@ -69,7 +69,7 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 function draw(){
-  if(compat){compat.draw(ride);return}
+  if(compat){compat.draw(ride,chase,keys.pedal,keys.brake);return}
   world.update(ride,chase);
   rider.update(ride,keys.brake,keys.pedal,chase&&ride.phase!=='lift');
   if(!chase)bike.update(ride,world.camera.aspect,keys.brake);
@@ -204,7 +204,6 @@ function hud(){
   $('hud').classList.toggle('riding',lift);
   $('skip').hidden=!lift;
   $('rideTools').hidden=lift;
-  $('bikeView').hidden=!!compat;
   $('return').disabled=approaching||b.s<0||b.wait>0;
   const count='↺  '+b.check+'/'+t.gates.length;
   if($('return').textContent!==count)$('return').textContent=count;
@@ -258,10 +257,24 @@ function frame(now){
   if(b.phase==='approach'&&b.s>=t.length+liftEnd)show('done');
   else animation=requestAnimationFrame(frame);
 }
+function selectView(third,save=true){
+  chase=third;
+  $('firstView').setAttribute('aria-pressed',String(!chase));
+  $('thirdView').setAttribute('aria-pressed',String(chase));
+  const current=chase?'3e personne':'1re personne';
+  const next=chase?'1re personne':'3e personne';
+  $('bikeView').textContent='Vue '+(chase?'3e':'1re')+' pers. ⇄ V';
+  $('bikeView').title='Passer à la '+next+' (V)';
+  $('bikeView').setAttribute('aria-label','Vue à la '+current+'. Passer à la '+next);
+  $('scene').setAttribute('aria-label','Descente en VTT à la '+current);
+  if(save)try{localStorage.setItem('gravityDH.camera',chase?'third':'first')}catch{}
+}
+try{chase=localStorage.getItem('gravityDH.camera')!=='first'}catch{}
+selectView(chase,false);
+$('firstView').onclick=()=>selectView(false);
+$('thirdView').onclick=()=>selectView(true);
 $('bikeView').onclick=()=>{
- if(mode!=='run'||compat)return;
- chase=!chase;
- $('bikeView').textContent=chase?'Guidon · V':'Vélo · V';
+  if(mode==='run'&&ride.phase!=='lift')selectView(!chase);
 };
 $('return').onclick=()=>{
  if(mode==='run'&&ride.phase==='race'&&ride.s>=0&&ride.wait<=0)crash(ride,'Retour au contrôle');
@@ -269,6 +282,7 @@ $('return').onclick=()=>{
 const actions={ArrowLeft:'left',KeyA:'left',KeyQ:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'pedal',KeyW:'pedal',KeyZ:'pedal',ArrowDown:'brake',KeyS:'brake',Space:'jump'};
 addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='KeyV'&&mode==='menu'){selectView(!chase);return}
   if(mode==='summit'){
     if(e.code==='ArrowRight')cycle(1);
     else if(e.code==='ArrowLeft')cycle(-1);
