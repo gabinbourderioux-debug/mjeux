@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101410">
+<title>Gravity DH • VTT de descente | Mjeux</title>
+<link rel="stylesheet" href="vtt/style.css">
+<script defer src="vtt/three.min.js"></script>
+<script defer src="vtt/trails.js"></script>
+<script defer src="vtt/world.js"></script>
+<script defer src="vtt/bike.js"></script>
+<script defer src="vtt/compat.js"></script>
+<script defer src="vtt/game.js"></script>
+</head>
+<body>
+<canvas id="scene" aria-label="Vue depuis le guidon du VTT"></canvas>
+<main id="menu">
+<header>
+<a href="index.html" class="brand"><svg viewBox="0 0 52 32" width="48" aria-hidden="true"><path fill="currentColor" d="M0 29 20 2l7 10-5 7-3-5L9 29zm15 0L34 2l18 27H30l5-7h4l-5-8-10 15Z"/></svg> MJEUX</a>
+<div class="tools"><button id="sound" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="full" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+</header>
+<section class="selection">
+<div class="tag"><i></i> VTT DE DESCENTE</div>
+<h1>GRAVITY <em>DH</em></h1>
+<div class="between"><h2>Choisis ta piste</h2><button id="help">Commandes <b>?</b></button></div>
+<div id="tracks" role="group" aria-label="Difficulté"></div>
+<div id="features"></div>
+<button class="primary" id="start">Lancer la descente <span>➜</span></button>
+<p id="error" role="alert"></p>
+</section>
+</main>
+<section id="hud" hidden>
+<div id="top">
+<div id="route"></div>
+<div id="time">00:00.00</div>
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+</div>
+<div id="line"><div id="progress"></div></div>
+<div id="notice"></div>
+<div id="speed"><strong>0</strong> KM/H</div>
+<div id="hint">← → &nbsp; Piloter &nbsp; · &nbsp; ↑ &nbsp; Pédaler &nbsp; · &nbsp; ↓ &nbsp; Freiner &nbsp; · &nbsp; Espace &nbsp; Sauter</div>
+<div id="touch">
+<div><button data-key="left" aria-label="Gauche">‹</button><button data-key="right" aria-label="Droite">›</button></div>
+<div><button data-key="brake">Frein</button><button data-key="jump">Saut</button><button data-key="pedal" aria-label="Pédaler">↑</button></div>
+</div>
+</section>
+<dialog id="panel" aria-labelledby="heading">
+<div class="tag"><i></i> GRAVITY DH</div><h2 id="heading"></h2>
+<div id="summary"></div>
+<div id="instructions">
+<div><span>Tourner</span><kbd>← →</kbd> ou <kbd>Q D</kbd></div>
+<div><span>Pédaler</span><kbd>↑</kbd> ou <kbd>Z</kbd></div>
+<div><span>Freiner</span><kbd>↓</kbd> ou <kbd>S</kbd></div>
+<div><span>Sauter</span><kbd>Espace</kbd></div>
+<div><span>Pause / Recommencer</span><kbd>Échap</kbd> / <kbd>R</kbd></div>
+<p>La pente te lance. Contre le dérapage en virage et évite les pierres. Les tremplins te font décoller automatiquement. Pédale avant les gaps et saute au bord pour aller plus loin.</p>
+<p class="mobileHelp">Sur écran tactile, utilise les boutons en bas de l’écran. Le mode paysage offre une vue plus large.</p>
+</div>
+<button id="continue" class="primary"></button>
+<button id="retry">Recommencer</button><button id="back">Choisir une piste</button>
+</dialog>
+</body></html>
