@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12233d">
+  <title>Versant · Ski 3D — MJeux</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 36'%3E%3Cpath fill='%23ff5627' d='M1 34 19 2l18 32H27L19 19l-9 15z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="ski/style.css">
+</head>
+<body data-mode="menu">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="mount" viewBox="0 0 54 34"><path d="M1 31 18 2l5 8-12 21H1zm16 0L34 2l18 29H41l-7-13-8 13Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+ <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+ <symbol id="break" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="video" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path stroke-width="3" d="m7 4 8 8-8 8"/></symbol>
+ <symbol id="return" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+</defs>
+</svg>
+<canvas id="scene" aria-label="Le massif des Aiguilles en 3D"></canvas>
+<div id="shade"></div>
+<header>
+ <a class="brand" id="home" href="./index.html" title="Retour à MJeux"><svg><use href="#mount"/></svg>MJEUX</a>
+ <div id="runTag"><b class="disk" id="runNo"></b><div><strong id="runName"></strong><small id="surface"></small></div></div>
+ <div id="tools">
+  <span id="weather"><svg><use href="#sun"/></svg>−6 °C</span>
+  <button class="round" id="camera" aria-label="Changer de vue" title="Caméra (C)"><svg><use href="#video"/></svg></button>
+  <button class="round" id="sound" aria-label="Couper le son" title="Son (M)"><svg><use href="#audio"/></svg></button>
+  <button class="round" id="full" aria-label="Plein écran" title="Plein écran (F)"><svg><use href="#expand"/></svg></button>
+  <button class="round" id="pause" aria-label="Pause" title="Pause (Échap)"><svg><use href="#break"/></svg></button>
+ </div>
+</header>
+<main id="menu">
+ <div class="eyebrow"><span class="dash"></span>SKI 3D &nbsp; / &nbsp; MASSIF DES AIGUILLES</div>
+ <h1>VERSANT</h1>
+ <div id="choose"><h2>Choisis ta piste</h2><span>3 180 m <svg><use href="#mount"/></svg></span></div>
+ <div id="choices" role="group" aria-label="Choix de la piste"></div>
+ <button id="go" class="primary">Départ <svg><use href="#arrow"/></svg></button>
+</main>
+<footer id="foot">
+ <button class="textBtn" id="controls"><svg><use href="#keyboard"/></svg> Commandes</button>
+ <div id="tip"><span class="dash"></span> Hors-piste libre</div>
+</footer>
+<div id="hud">
+ <time id="clock">00:00.00</time>
+ <div id="speed"><svg viewBox="0 0 140 130"><path class="ring" d="M18 111a63 63 0 1 1 104 0" pathLength="140"/><path id="needle" d="M18 111a63 63 0 1 1 104 0" pathLength="140"/></svg><strong id="kmh">0</strong><small>KM/H</small></div>
+ <div id="nav"><div id="alt"></div><canvas width="270" height="390" id="mini"></canvas><div id="remain"></div></div>
+ <div id="notice" role="status"></div>
+ <div id="keys"><kbd>←</kbd><kbd>→</kbd> Virer <kbd>↑</kbd> Schuss <kbd>↓</kbd> Freiner <kbd>Espace</kbd> Sauter <kbd>R</kbd> Piste</div>
+ <button id="returnBtn" class="round" title="Revenir sur piste (R)" aria-label="Revenir sur piste"><svg><use href="#return"/></svg></button>
+ <div id="mobile">
+  <div><button data-key="left" aria-label="Gauche"><svg style="transform:rotate(180deg)"><use href="#chevron"/></svg></button><button data-key="right" aria-label="Droite"><svg><use href="#chevron"/></svg></button></div>
+  <div><button data-key="brake">Frein</button><button data-key="tuck">Schuss</button><button data-key="jump">Saut</button></div>
+ </div>
+</div>
+<div id="veil" hidden>
+ <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="eyebrow" id="subtitle"></div>
+  <h2 id="modalTitle"></h2>
+  <div id="summary"></div>
+  <div id="help">
+    <p>Franchis la ligne d’arrivée au pied du massif. Tu peux quitter les balises et rejoindre les trois pistes par la poudreuse.</p>
+    <div class="bindings">
+    <span>Virer</span><b>← → &nbsp; ou &nbsp; Q D</b>
+    <span>Schuss / Frein</span><b>↑ ↓ &nbsp; ou &nbsp; Z S</b>
+    <span>Sauter</span><b>Espace</b>
+    <span>Revenir sur la piste</span><b>R</b>
+    <span>Changer de vue</span><b>C</b>
+    <span>Pause</span><b>Échap</b>
+    </div>
+    <p class="touchHelp">Maintiens les flèches pour tourner, Schuss pour accélérer et Frein pour ralentir. La flèche circulaire te ramène sur la piste.</p>
+    <p>La neige profonde te ralentit. Anticipe les virages pour éviter les rochers et les sapins.</p>
+  </div>
+  <button id="resume" class="primary"></button>
+  <button id="restart" class="second">Recommencer</button>
+  <button id="change" class="second">Changer de piste</button>
+ </section>
+</div>
+<div id="loading"><svg><use href="#mount"/></svg><b>VERSANT</b><span>Préparation des pistes…</span></div>
+<script src="vtt/three.min.js"></script>
+<script src="ski/massif.js"></script>
+<script src="ski/skieur.js"></script>
+<script src="ski/relief.js"></script>
+<script src="ski/vue.js"></script>
+<script src="ski/secours.js"></script>
+<script src="ski/jeu.js"></script>
+</body></html>
