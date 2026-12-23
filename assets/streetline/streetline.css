@@ -4,3 +4,5 @@
 @media(pointer:coarse){#lock{display:none}}
 
 .stats .score b{color:#eccb78}.stats .score b::before{content:'● ';font-size:.75em;color:#d4a84e}.stats .score{border-left:1px solid #72858966;padding-left:9px}#escort[aria-pressed=true]{background:#536b46;border-color:#eccb78}@media(max-width:760px){.stats{gap:6px;flex-wrap:wrap}.stats .score{padding-left:6px}.stats b{font-size:.84rem}}
+
+#sceneSoftware{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#compatMode{font-size:.72rem;color:var(--green)}@media(max-width:760px){#compatMode{max-width:76px;font-size:.60rem;padding:4px;line-height:1.15}.brand{min-width:0}.brand b{white-space:nowrap}}
