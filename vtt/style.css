@@ -30,11 +30,11 @@ h1{font-size:min(7.85vw,81px,10.8vh);line-height:1;margin:7px 0 clamp(20px,4.3vh
 .track[aria-pressed=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime);background:#28311ff0}
 .badge{height:21px;width:21px;border-radius:5px;background:var(--color);box-shadow:inset 0 0 0 1px #ffffff38;flex:none}
 .track:first-child .badge{border-radius:100%}
-.track:last-child .badge{transform:rotate(45deg) scale(.8);border:1.5px solid white;border-radius:3px}
+.track.black .badge{transform:rotate(45deg) scale(.8);border:1.5px solid white;border-radius:3px}
 .name{font-size:23px;line-height:1.1;display:block}
 .level{font-size:10px;letter-spacing:1px;color:#c5c9c7;line-height:1.5}
 .profile{margin-left:auto;width:22%;height:31px;color:var(--color)}
-.track:last-child .profile{color:#c3c6c8}.stats{text-align:right;font-size:14px;font-weight:bold;min-width:68px}
+.track.black .profile{color:#c3c6c8}.stats{text-align:right;font-size:14px;font-weight:bold;min-width:68px}
 .stats small{display:block;color:#bbc1bd;font-size:12px;font-weight:400;margin-top:3px}
 #features{font-size:14px;color:#e3e5e3;margin:17px 0;line-height:1.4}
 .primary{border-radius:8px;background:var(--lime);color:#101509;padding:0 21px;width:100%;height:clamp(51px,7.6vh,68px);font-size:23px;letter-spacing:.3px}
@@ -82,4 +82,52 @@ header{position:absolute;top:0;right:4vw}.brand,.selection>.tag{display:none}
 .selection{padding:12px 0;width:365px}h1{font-size:42px;margin:0 0 6px}
 .track{height:43px}.name{font-size:17px}.level{font-size:9px}#features{margin:7px 0;font-size:12px}
 .primary{height:41px;font-size:19px}#tracks{gap:5px}.between{margin-bottom:6px}
+}
+
+/* Six courses and the chairlift transfer */
+header{padding:clamp(12px,2.7vh,32px) 0}
+.selection{padding:0 0 3.5vh}
+h1{font-size:min(7.7vw,80px,9vh);margin:5px 0 2.5vh}
+.track{height:clamp(50px,7.3vh,70px)}
+#tracks{gap:6px}
+#features{margin:13px 0}
+.name{font-size:clamp(18px,2.65vh,23px)}
+.name small{font:800 9px Arial;color:var(--lime);vertical-align:middle;letter-spacing:1px;margin-left:7px}
+#board:not([hidden])+#continue{background:none;color:#fff;border:1px solid #fff3;font:inherit;text-transform:none;height:38px}
+#skip{position:absolute;bottom:5%;right:3vw;white-space:nowrap;background:#141e1ee8;border:1px solid #ffffff60;border-radius:10px;padding:14px 22px;font-weight:bold}
+#summit{position:fixed;bottom:5vh;left:50%;transform:translateX(-50%);padding:22px;width:min(410px,94vw);background:#121c1bea;border:1px solid #fff5;border-radius:14px;text-align:center;backdrop-filter:blur(8px)}
+#summit .tag{justify-content:center;letter-spacing:1.55px}
+#summit .between{margin:16px 0}
+#nextName{font:var(--display);font-size:29px;text-transform:uppercase;line-height:1.1}
+#nextName small{display:block;font:800 11px Arial;letter-spacing:1px;margin-top:5px}
+#prev,#next{background:#ffffff17;border:1px solid #fff4;height:44px;width:44px;border-radius:100%;font-size:29px;line-height:1}
+#prev:hover,#next:hover{color:var(--lime)}
+#home{margin-top:14px;font-size:14px}
+#hud.riding #speed,#hud.riding #touch,#hud.riding #hint{display:none}
+#hud.riding #skip{display:block}
+@media(max-width:600px){#skip{bottom:2%;padding:11px 15px}}
+@media(max-width:900px){h1{font-size:min(10vw,8vh)}}
+@media(max-width:650px){
+  h1{font-size:min(15.7vw,6.6vh);margin:4px 0 14px}
+  .selection{padding-bottom:max(2.5vh,env(safe-area-inset-bottom))}
+  .track{height:clamp(48px,6.55vh,60px);padding:0 11px;gap:10px}
+  .profile{width:15%}.name{font-size:18px}.name small{font-size:8px;margin-left:4px}
+  #features{margin:10px 0;font-size:12px}
+  .between{margin-bottom:10px}
+  #notice{max-width:94vw;white-space:normal;text-align:center;line-height:1.45;width:max-content}
+}
+@media(max-width:375px){.profile{display:none}.stats{margin-left:auto}.name{font-size:17px}}
+@media(max-height:550px) and (min-width:651px){
+  header{padding:12px 0}
+  .selection{padding:10px 0;width:min(530px,68vw)}
+  h1{font-size:40px;margin:0 0 5px}
+  #tracks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .track{height:48px;gap:9px;padding:0 11px}
+  .name{font-size:18px}.level{font-size:8px}.profile{display:none}.stats{margin-left:auto;font-size:12px;min-width:50px}
+  #features{margin:8px 0}
+  #summit{bottom:3%;padding:13px}
+  #summit .between{margin:8px 0}
+  #nextName{font-size:22px}
+  #summit .primary{height:39px}
+  #home{margin-top:8px}
 }

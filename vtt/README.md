@@ -6,6 +6,12 @@ Depuis l’accueil de Mjeux, choisir **Gravity DH — VTT 3D**, puis une piste. 
 - Espace pour sauter, Échap pour la pause, R pour recommencer
 - Commandes tactiles en bas de l’écran sur mobile
 
+## Spéciales et remontée
+
+Les six tracés partent d’une plateforme au sommet. Le chrono se déclenche au passage du portique et s’arrête sur la ligne d’arrivée. Continue ensuite sur 39 m jusqu’à la gare et choisis **Prendre le télésiège**. Une fois en haut, utilise les flèches pour choisir ta prochaine piste, puis **Partir**. Tu peux aussi passer l’animation de la montée.
+
+Sur **La Traverse** (rouge, 1 320 m) et **Le Couloir** (noire, 1 600 m), relâche la direction pour te stabiliser sur le tronc, monte sur le mur extérieur en virage et garde de l’élan sur les canadiennes. Ces passerelles surélevées débouchent sur un saut avec réception en contrebas. Les sections cassantes sont signalées avant les dalles.
+
 Le meilleur temps de chaque piste est enregistré dans le navigateur. Les chutes entraînent une pénalité de trois secondes et un retour en amont.
 
 ## Exécution

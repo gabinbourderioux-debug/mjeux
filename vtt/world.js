@@ -45,13 +45,16 @@ function terrainMaterial(maps,shade,start){
     uniforms:{soil:{value:maps.forest},meadow:{value:maps.grass},shade:{value:shade},origin:{value:start}},
     vertexShader:`
     varying vec3 pos, n, data;
+    attribute float rockiness;
+    varying float slab;
     attribute vec3 surface;
     void main(){
-      pos=position; n=normal;data=surface;
+      pos=position; n=normal;data=surface;slab=rockiness;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragmentShader:`
     varying vec3 pos,n,data;
+    varying float slab;
     uniform sampler2D soil,meadow,shade;
     uniform float origin;
     void main(){
@@ -65,7 +68,8 @@ function terrainMaterial(maps,shade,start){
       dirt*=.85+.2*(1.-smoothstep(-2.,-1.,edge))+.085*sin(data.z*4.+b.r);
       vec3 field=grass*vec3(1.03,1.26,1.1);
       field=mix(field,a*vec3(.85,.89,.76),data.y*.84);
-      vec3 color=mix(field,dirt,track);
+      vec3 shale=vec3(.98,.94,.87)*(a.r*.52+b.r*.63);
+      vec3 color=mix(field,mix(dirt,shale,slab),track);
       color=mix(a*vec3(.98,.94,.87),color,smoothstep(.15,.55,n.y));
       float sun=clamp(dot(normalize(n),normalize(vec3(-.72,.92,-.42))),0.,1.);
       float shadow=texture2D(shade,vec2(.5+pos.x/100.,1.-(uv.y-origin+2.)/52.)).a;
@@ -78,21 +82,25 @@ function terrainMaterial(maps,shade,start){
   });
 }
 function makeTerrain(group,t,maps,shadow,start){
-  const points=[],indices=[],surface=[];
-  const sides=[0,.24,.49,.73,.89,1,1.12,1.27,1.5,1.85,2.4,3.2,4.2,5.6,7.6,10,14,20,29];
+  const points=[],indices=[],surface=[],stone=[];
+  const sides=[0,.24,.49,.73,.89,1,1.12,1.27,1.5,1.85,2.4,3.2,4.2,5.6,7.6,10,14,20,29,42,58,87,134,176];
   const offsets=sides.slice(1).reverse().map(x=>-x).concat(sides).map(x=>x*t.width);
   const count=offsets.length;
   for(let j=0;j<=144;j++){
-    const s=start+j/3;
+    const s=start+j/3,slabs=t.moduleAt(s)?.type==='slabs';
     offsets.forEach((u,i)=>{
       const p=points.length/3;
-      points.push(t.center(s)+u,t.ground(s,u),-s);
-      surface.push(Math.abs(u)-t.width,t.forest(s),u);
+      const far=Math.max(0,Math.abs(u)-42);
+      const ridge=far*(.052*Math.sin(s*.046+u*.013)+.045*Math.sin(s*.09)-.108);
+      points.push(t.center(s)+u,t.ground(s,u)+ridge,-s);
+      surface.push(Math.abs(u)-t.width+4*smooth((s-t.length-37)/10)+4*smooth((-s-11)/9),t.forest(s),u);
+      stone.push(slabs?.88:0);
       if(j&&i)indices.push(p-count-1,p-count,p,p-count-1,p,p-1);
     });
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  geo.setAttribute('rockiness',new T.Float32BufferAttribute(stone,1));
   geo.setAttribute('surface',new T.Float32BufferAttribute(surface,3));
   geo.setIndex(indices);geo.computeVertexNormals();
   const shade=new T.CanvasTexture(shadow);shade.wrapS=T.ClampToEdgeWrapping;
@@ -145,7 +153,11 @@ function scenery(group,t,maps,start,shadow){
       const s=cell+r()*48,forest=t.forest(s);
       const side=r()<.5?1:-1;
       const u=side*(t.width+1.9+r()**1.36*33);
-      if(nearRoad(s)||r()>forest*.83+.105||(!forest&&Math.abs(u)<9&&s>6))continue;
+      const wx=t.center(s)+u;
+      const fringe=s<-28||s>t.length+57;
+      if(!fringe&&(Math.abs(wx-cableX)<7||(s<20&&Math.abs(wx-13)<15)||
+        (s>t.length-29&&Math.abs(wx-cableX)<12)))continue;
+      if(nearRoad(s)||(!fringe&&(r()>forest*.83+.145||(!forest&&Math.abs(u)<9&&s>6))))continue;
       const x=t.center(s)+u,h=6+r()*13,w=h*(.30+r()*.115);
       const j=r()<.37?2:r()<.57?0:1;
       const [a,b]=[[0,.332],[.334,.665],[.668,.999]][j];
@@ -164,7 +176,7 @@ function scenery(group,t,maps,start,shadow){
   const r=random(999+start*71);
   for(let i=0;i<2320;i++){
     const s=start+r()*48,forest=t.forest(s),u=(r()<.5?1:-1)*(t.width-.19+13*r()**2.5);
-    if(nearRoad(s)||r()<forest*.81)continue;
+    if((s>t.length-3&&Math.abs(t.center(s)+u-cableX)<13)||s<6||nearRoad(s)||r()<forest*.81)continue;
     const h=(.18+r()*.52)*clamp((Math.abs(u)-t.width+.5)*.8,.27,1);
     grass.plane(t.center(s)+u,t.ground(s,u)-.086,-s,h*1.52,h,(r()-.5)*2.9,0,1,(.75+r()*.58)*(1-forest*.6));
   }
@@ -173,7 +185,7 @@ function scenery(group,t,maps,start,shadow){
 function objects(group,t,maps,start,shadow){
   const r=random(199+start*19+t.id*41),pen=shadow.getContext('2d');
   const batches={stone:[],post:[],paint:[],white:[],asphalt:[],wood:[]};
-  const paint=t.id===3?0x202226:t.hex;
+  const paint=t.rank===3?0x202226:t.hex;
   const colors={stone:0xfffaff,post:0x825a37,paint,white:0xfff8dd,asphalt:0x424442,wood:0xb78b5e};
   function block(type,x,y,z,w,h,d,angle=0){
     const o=new T.Object3D(); o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.y=angle;
@@ -188,9 +200,9 @@ function objects(group,t,maps,start,shadow){
     block('stone',x,y+size*.12,-s,size,size*(.58+r()*.52),size*.86);
     shadowAt(x,s,size*1.14,size*.94);
   }
-  for(let i=0;i<177;i++){
+  for(let i=0;i<64;i++){
     const s=start+r()*48,edge=i%3;
-    if(t.gaps.some(g=>s>g.s&&s<g.s+g.w))continue;
+    if(s<10||s>t.length-6||t.gaps.some(g=>s>g.s&&s<g.s+g.w))continue;
     const u=(r()<.5?1:-1)*(edge?t.width-.21+r()**2*10:r()*t.width);
     rock(s,u,edge?.04+r()**4*Math.min(.99,Math.max(.09,Math.abs(u)-t.width)):.018+r()*.039);
   }
@@ -216,7 +228,7 @@ function objects(group,t,maps,start,shadow){
   }
   const here=s=>s>=start&&s<start+48;
   for(let s=start;s<start+48;s+=12){
-    if(s<0||s>t.length||t.gaps.some(g=>s>=g.s&&s<=g.s+g.w))continue;
+    if(s<10||s>t.length-1||t.moduleAt(s)||t.gaps.some(g=>s>=g.s&&s<=g.s+g.w))continue;
     for(const dir of [-1,1]){
       const u=dir*(t.width+.36),x=t.center(s)+u,y=t.ground(s,u);
       block('post',x,y+.44,-s,.106,1.08,.106);
@@ -226,7 +238,7 @@ function objects(group,t,maps,start,shadow){
     }
   }
   for(const g of t.gaps){
-    if(here(g.s-13)){
+    if(!g.canadian&&here(g.s-13)){
       const s=g.s-13,u=t.width+.47,y=t.ground(s,u);
       block('post',t.center(s)+u,y+.83,-s,.1,1.75,.1);
       board(s,u,y+1.61,1.6,.5,g.road?'ROAD GAP':g.label.toUpperCase(),'#b94509');
@@ -246,10 +258,16 @@ function objects(group,t,maps,start,shadow){
       for(const side of [-1,1])block('white',t.center(s),y+.008,-s+side*(d/2-.29),85,.016,.105);
       for(let x=-42;x<42;x+=5)block('white',t.center(s)+x,y+.008,-s,2.4,.016,.104);
     }
-    if(t.id)for(let i=0;i<=22;i++){
+    if(t.id&&!g.canadian)for(let i=0;i<=22;i++){
       const s=g.s-i*.22;
       block('wood',t.center(s),t.ground(s)-.031,-s,t.width*1.56,.19,.207);
     }
+  }
+  for(const m of t.modules){
+    if(m.type==='start'||!here(m.s-8))continue;
+    const s=m.s-8,u=-(t.width+.68),y=t.ground(s,u);
+    block('post',t.center(s)+u,y+.83,-s,.1,1.75,.1);
+    board(s,u,y+1.58,1.68,.46,m.label.toUpperCase(),'#26322c');
   }
   if(here(t.length)){
     const s=t.length,y=t.ground(s),w=t.width+1;
@@ -285,29 +303,71 @@ function makeWorld(maps){
   scene.background=new T.Color(0x9bc7ed);
   scene.add(new T.HemisphereLight(0xfff6e8,0xb8a78c,1.48));
   const key=new T.DirectionalLight(0xffe6bd,2.22);key.position.set(-7,10,-4);scene.add(key);
-  maps.tuft=tufts();
+  maps.tuft=tufts();maps.timber=timberTexture();
   maps.alps.wrapS=T.MirroredRepeatWrapping;
-  const sky=addMesh(scene,new T.CylinderGeometry(211,211,284,100,1,true),
-    new T.MeshBasicMaterial({side:T.BackSide,map:maps.alps,fog:false}));
-  maps.alps.repeat.set(1.52,1);maps.alps.offset.x=-.26;
+  const sky=addMesh(scene,new T.CylinderGeometry(211,211,1420,100,1,true),
+    new T.ShaderMaterial({
+      side:T.BackSide,uniforms:{panorama:{value:maps.alps}},
+      vertexShader:`varying vec2 vUV;
+        void main(){vUV=vec2(uv.x*1.52-.26,uv.y*5.-2.);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 vUV;uniform sampler2D panorama;
+        void main(){
+          vec3 sky=texture2D(panorama,vUV).rgb;
+          sky=mix(sky,vec3(.076,.263,.53),smoothstep(.88,1.12,vUV.y));
+          gl_FragColor=vec4(sky,1.);
+          #include <colorspace_fragment>
+        }`
+    }));
+
+  // A lap bar and footrest stay attached to the passenger during the ascent.
+  const rail=new T.Group(),parts=builders(rail);
+  parts.rod(aluminium,vec(-1.27,-.441,-.82),vec(1.27,-.441,-.82),.026);
+  for(const d of [-1,1]){
+    parts.rod(steel,vec(.16*d,-.441,-.82),vec(.61*d,-.441,-.82),.036);
+    parts.rod(aluminium,vec(.68*d,-.44,-.82),vec(.68*d,-1.1,-.77),.022);
+    parts.rod(aluminium,vec(1.26*d,-.44,-.82),vec(1.26*d,.82,-.63),.025);
+  }
+  parts.put(steel,vec(0,-.441,-.815),.295,.109,.066);
+  parts.sign(vec(0,-.44,-.779),.277,.081,'LES CRÊTES','#1b2628','#d2ff43');
+  parts.build();camera.add(rail);scene.add(camera);
   const chunks=new Map();
-  function clear(){chunks.forEach(disposeGroup);chunks.clear()}
+  let lift;
+  function clear(){
+    chunks.forEach(disposeGroup);chunks.clear();
+    if(lift)disposeGroup(lift);
+    lift=null;
+  }
   function update(b){
-    const t=b.track,base=Math.floor(b.s/48)*48;
-    for(const [s,g] of chunks)if(s<base-48||s>base+192){disposeGroup(g);chunks.delete(s)}
-    for(let s=base-48;s<=base+192;s+=48){
+    const t=b.track,riding=b.phase==='lift',sight=riding?liftPosition(b):b.s;
+    if(!lift){lift=makeLift(t);scene.add(lift)}
+    lift.userData.move(sight,b);
+    const base=Math.floor(sight/48)*48;
+    const first=Math.max(-96,base-(riding?192:48)),last=Math.min(t.length+115,base+(riding?48:192));
+    for(const [s,g] of chunks)if(s<first||s>last){disposeGroup(g);chunks.delete(s)}
+    for(let s=first;s<=last;s+=48){
       if(chunks.has(s))continue;
       const group=new T.Group(),shadow=document.createElement('canvas');
       shadow.width=1024;shadow.height=512;
       scenery(group,t,maps,s,shadow);
       objects(group,t,maps,s,shadow);
+      buildModules(group,t,maps,s,shadow);
       makeTerrain(group,t,maps,shadow,s);
       chunks.set(s,group);scene.add(group);
     }
-    const s=b.s,x=t.center(s)+b.u;
-    const pitch=-Math.atan(t.grade)-.147+clamp((t.ground(s+2)-t.ground(s-1)+3*t.grade)*.055,-.09,.098);
-    camera.position.set(x,b.y+1.54-b.kick,-s);
-    camera.rotation.set(pitch+(b.air?b.vy*.015:0),-Math.atan((t.center(s+6)-t.center(s))/6+b.side*.047),-b.lean*.64,'YXZ');
+    rail.visible=riding;
+    if(riding){
+      const s=sight,y=liftHeight(t,s)-2.01;
+      camera.position.set(cableX-lane,y,-s);
+      camera.rotation.set(Math.atan((liftHeight(t,s-8)-liftHeight(t,s+8))/16)-.15,
+        Math.PI-.15*Math.sin(b.lift*Math.PI*3),.015*Math.sin(b.lift*33),'YXZ');
+    }else{
+      const s=b.s,x=t.center(s)+b.u,grade=t.incline(s);
+      const tilt=(t.surface(s+2)-t.surface(s-1)+3*grade)*.057;
+      const pitch=-Math.atan(grade)-(.075+.072*smooth(s/9))+clamp(tilt,-.098,.089);
+      camera.position.set(x,(b.eye??b.y)+1.54-b.kick,-s);
+      camera.rotation.set(pitch+(b.air?b.vy*.015:0),-Math.atan((t.center(s+6)-t.center(s))/6+b.side*.047),-b.lean*.64,'YXZ');
+    }
     sky.position.copy(camera.position);sky.position.y-=8;
   }
   return {scene,camera,clear,update};

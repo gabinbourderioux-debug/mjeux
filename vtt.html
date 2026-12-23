@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101410">
 <title>Gravity DH • VTT de descente | Mjeux</title>
-<link rel="stylesheet" href="vtt/style.css">
+<link rel="stylesheet" href="vtt/style.css?v=2">
 <script defer src="vtt/three.min.js"></script>
-<script defer src="vtt/trails.js"></script>
-<script defer src="vtt/world.js"></script>
+<script defer src="vtt/trails.js?v=2"></script>
+<script defer src="vtt/park.js?v=2"></script>
+<script defer src="vtt/world.js?v=2"></script>
 <script defer src="vtt/bike.js"></script>
-<script defer src="vtt/compat.js"></script>
-<script defer src="vtt/game.js"></script>
+<script defer src="vtt/compat.js?v=2"></script>
+<script defer src="vtt/game.js?v=2"></script>
 </head>
 <body>
 <canvas id="scene" aria-label="Vue depuis le guidon du VTT"></canvas>
@@ -41,10 +42,17 @@
 <div id="notice"></div>
 <div id="speed"><strong>0</strong> KM/H</div>
 <div id="hint">← → &nbsp; Piloter &nbsp; · &nbsp; ↑ &nbsp; Pédaler &nbsp; · &nbsp; ↓ &nbsp; Freiner &nbsp; · &nbsp; Espace &nbsp; Sauter</div>
+<button id="skip" hidden>Passer la montée &nbsp; ↑</button>
 <div id="touch">
 <div><button data-key="left" aria-label="Gauche">‹</button><button data-key="right" aria-label="Droite">›</button></div>
 <div><button data-key="brake">Frein</button><button data-key="jump">Saut</button><button data-key="pedal" aria-label="Pédaler">↑</button></div>
 </div>
+</section>
+<section id="summit" hidden>
+<div class="tag"><i></i> Sommet • Départ de spéciale</div>
+<div class="between"><button id="prev" aria-label="Piste précédente">‹</button><div id="nextName"></div><button id="next" aria-label="Piste suivante">›</button></div>
+<button class="primary" id="launch">Partir <span>➜</span></button>
+<button id="home">Retour au menu</button>
 </section>
 <dialog id="panel" aria-labelledby="heading">
 <div class="tag"><i></i> GRAVITY DH</div><h2 id="heading"></h2>
@@ -56,8 +64,10 @@
 <div><span>Sauter</span><kbd>Espace</kbd></div>
 <div><span>Pause / Recommencer</span><kbd>Échap</kbd> / <kbd>R</kbd></div>
 <p>La pente te lance. Contre le dérapage en virage et évite les pierres. Les tremplins te font décoller automatiquement. Pédale avant les gaps et saute au bord pour aller plus loin.</p>
+<p>Aligne-toi sur les troncs et les passerelles. Le chrono démarre et s’arrête aux portiques. Rejoins ensuite le télésiège pour repartir du sommet.</p>
 <p class="mobileHelp">Sur écran tactile, utilise les boutons en bas de l’écran. Le mode paysage offre une vue plus large.</p>
 </div>
+<button id="board" class="primary" hidden>Prendre le télésiège &nbsp; ↑</button>
 <button id="continue" class="primary"></button>
 <button id="retry">Recommencer</button><button id="back">Choisir une piste</button>
 </dialog>

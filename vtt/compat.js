@@ -23,13 +23,56 @@ async function makeCompat(canvas){
     for(const p of points)c.lineTo(p.x,p.y);
     c.stroke();
   }
+  function chairView(b){
+    const t=b.track,W=canvas.width,H=canvas.height,s=liftPosition(b),F=.68*H;
+    const eye=liftHeight(t,s)-2.01,tilt=(liftHeight(t,s-8)-liftHeight(t,s+8))/16;
+    function project(d,x,y){
+      const k=F/d;
+      return {x:W*.5+(x-cableX+lane)*k,y:H*.38+(eye-y+tilt*d)*k,k};
+    }
+    const w=Math.max(W*1.5,H*3.1);
+    c.drawImage(img.alps,(W-w)*.5,0,w,H);
+    c.fillStyle='#809060';c.fillRect(0,H*.43,W,H);
+    for(let i=141;i>=1;i--){
+      const z=Math.floor(s)-i,d=s-z,base=t.base(z),x=t.center(z);
+      const rng=random(z*333);
+      const p=project(d,x,base),k=p.k;
+      c.fillStyle='#956b46';c.fillRect(p.x-k*t.width,p.y,k*t.width*2,k*1.25);
+      for(const side of [-1,1]){
+        const u=x+side*(4+rng()*26);
+        if(Math.abs(u-cableX)>6&&rng()<.22+t.forest(z)*.42){
+          const tree=project(d,u,base);
+          c.drawImage(img.fir,0,0,390,1254,tree.x-k*2,tree.y-k*12,k*4,k*12);
+        }
+      }
+      if(z%50===0&&z>10&&z<t.length){
+        const post=project(d,cableX,liftHeight(t,z)-.48);
+        line('#374047',k*.48,post,project(d,cableX,base));
+        line('#374047',k*.26,project(d,cableX-3,liftHeight(t,z)-.48),project(d,cableX+3,liftHeight(t,z)-.48));
+      }
+    }
+    for(const side of [-1,1]){
+      const x=cableX+side*lane;
+      for(let d=139;d>1;d-=2)
+        line('#1b242a',1.8,project(d,x,liftHeight(t,s-d)),project(d-1.999,x,liftHeight(t,s-d+1.999)));
+      for(let d=144-(side>0?(s*2%24+24)%24:0);d>1;d-=24){
+        const a=project(d,x,liftHeight(t,s-d)),k=a.k;
+        line('#303839',k*.08,a,{x:a.x,y:a.y+k*2.7});
+        c.fillStyle='#262e34';c.fillRect(a.x-1.24*k,a.y+2.25*k,2.48*k,.84*k);
+        c.fillStyle='#de4f24';c.fillRect(a.x-1.24*k,a.y+2.92*k,2.48*k,.18*k);
+      }
+    }
+    line('#919c9c',.041*H,{x:0,y:H*.79},{x:W,y:H*.79});
+    line('#1c242c',.052*H,{x:.29*W,y:H*.79},{x:.71*W,y:H*.79});
+  }
   function draw(b){
+    if(b.phase==='lift'){chairView(b);return}
     const t=b.track,W=canvas.width,H=canvas.height,F=H*.65;
-    const eye=b.y+1.46-b.kick,dir=(t.center(b.s+7)-t.center(b.s))/7+b.side*.05;
-    const x=t.center(b.s)+b.u,top=H*.38,half=t.width;
+    const eye=(b.eye??b.y)+1.46-b.kick,dir=(t.center(b.s+7)-t.center(b.s))/7+b.side*.05;
+    const x=t.center(b.s)+b.u,top=H*.38,half=t.width,grade=t.incline(b.s);
     function project(s,u,y=t.ground(s,u)){
       const d=Math.max(.35,s-b.s),k=F/d;
-      return {x:W*.5+(t.center(s)+u-x-d*dir)*k,y:top+(eye-y-t.grade*d)*k,k};
+      return {x:W*.5+(t.center(s)+u-x-d*dir)*k,y:top+(eye-y-grade*d)*k,k};
     }
     function row(s){
       return [-65,-half,0,half,65].map(u=>project(s,u));
@@ -42,16 +85,27 @@ async function makeCompat(canvas){
     for(let i=Math.floor(b.s)+122;i>=Math.floor(b.s);i--){
       const near=row(i),forest=t.forest(i),rng=random(i*3757+t.id*167);
       const gap=t.gaps.find(g=>i>=g.s&&i<g.s+g.w),road=gap?.road;
-      const ramp=t.gaps.some(g=>i<g.s&&i>=g.s-5)&&t.id;
+      const ramp=t.gaps.some(g=>!g.canadian&&i<g.s&&i>=g.s-5)&&t.id;
+      const m=t.moduleAt(i+.5);
       for(let j=0;j<4;j++){
         const edge=j===0||j===3,pts=[near[j],far[j],far[j+1],near[j+1]];
-        polygon(road?'#4b4b47':ramp&&!edge?'#95693c':edge?grass:soil,...pts);
+        polygon(road?'#4b4b47':ramp&&!edge?'#95693c':edge?grass:m?.type==='slabs'?'#77766d':soil,...pts);
         if(!road)polygon(edge?'rgba(26,41,20,'+(.11+forest*.46)+')':'rgba(224,149,79,'+(.36-forest*.14)+')',...pts);
+      }
+      if(m&&m.type!=='slabs'){
+        const wall=m.type==='wall',log=m.type==='log',low=wall?-.28*half:-m.half,high=wall?1.06*half:m.half;
+        const pt=(s,u)=>project(s,(m.side||1)*u,t.deck(m,s,(m.side||1)*u));
+        for(let j=0;j<(wall?4:1);j++){
+          const a=low+(high-low)*j/(wall?4:1),b=a+(high-low)/(wall?4:1);
+          polygon(log?'#dca366':i%2?'#b57e4f':'#ca935c',pt(i,a),pt(i+1,a),pt(i+1,b),pt(i,b));
+        }
+        for(const u of [low,high])line(log?'#664427':'#51371e',Math.max(1,near[2].k*(log?.1:.042)),pt(i,u),pt(i+1,u));
+        if(!log)line('#543b21',Math.max(1,near[2].k*.035),pt(i,low),pt(i,high));
       }
       if(road&&i===gap.s+Math.floor(gap.w*.5))
         line('#f5f0d7',near[2].k*.08,near[0],near[4]);
       if(ramp)line('#392513',Math.max(1,near[2].k*.03),near[1],near[3]);
-      if(!road)for(const d of [-1,1]){
+      if(!road&&(i<t.length||i>t.length+49)&&i>8)for(const d of [-1,1]){
         if(rng()<.15+forest*.8){
           const u=d*(half+2+rng()*14),p=project(i,u),h=p.k*(6+rng()*10);
           const fir=rng()>.5;
@@ -68,11 +122,19 @@ async function makeCompat(canvas){
         if(o.root)line('#492914',p.k*.14,project(o.s,o.u-o.r),project(o.s,o.u, t.ground(o.s,o.u)+.12),project(o.s+.3,o.u+o.r));
         else polygon('#766252',{x:p.x-r,y:p.y},{x:p.x-r*.7,y:p.y-r},{x:p.x+r*.4,y:p.y-r*1.17},{x:p.x+r,y:p.y});
       }
-      if(i===t.length){
-        const p=near[2],w=(half+.55)*p.k;
+      if(i===t.length+liftEnd){
+        const p=project(i,cableX-t.center(i)),k=p.k;
+        c.fillStyle='#303c43';c.fillRect(p.x-5*k,p.y-7*k,10*k,2*k);
+        c.fillStyle='#d9491c';c.fillRect(p.x-5*k,p.y-5.3*k,10*k,.3*k);
+        for(const x of [-4,0,4])c.fillRect(p.x+x*k,p.y-5*k,.44*k,5*k);
+        c.textAlign='center';c.fillStyle='#ffffff';c.font='bold '+k*.78+'px Arial';
+        c.fillText('TÉLÉSIÈGE',p.x,p.y-5.8*k);
+      }
+      if(i===t.length||i===0){
+        const p=project(i,0,t.surface(i)),w=(half+.55)*p.k;
         c.fillStyle='#161e19';c.fillRect(p.x-w,p.y-p.k*4,2*w,p.k);
         for(const a of [-w,w])c.fillRect(p.x+a,p.y-p.k*4,p.k*.16,4*p.k);
-        c.textAlign='center';c.fillStyle='#fff';c.font='bold '+p.k*.59+'px Arial';c.fillText('ARRIVÉE',p.x,p.y-p.k*3.29);
+        c.textAlign='center';c.fillStyle='#fff';c.font='bold '+p.k*.59+'px Arial';c.fillText(i===0?'SPÉCIALE 0'+(t.id+1):'ARRIVÉE',p.x,p.y-p.k*3.29,w*1.8);
       }
       far=near;
     }
