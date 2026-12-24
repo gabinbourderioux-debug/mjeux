@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111d20">
+<title>Dustline 4×4 · Sierra Roja | Mjeux</title>
+<link rel="preload" href="vtt/barlow.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="dustline/style.css">
+<script defer src="vtt/three.min.js"></script>
+<script defer src="dustline/world.js"></script>
+<script defer src="dustline/terrain.js"></script>
+<script defer src="dustline/model.js"></script>
+<script defer src="dustline/scenery.js"></script>
+<script defer src="dustline/view.js"></script>
+<script defer src="dustline/atlas.js"></script>
+<script defer src="dustline/game.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z" stroke-linejoin="round" fill="currentColor"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 1h4m-2 0v4m7 2 2-2m-9 9 4-4"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8c4 0 5 2 6 10 .4 4-2 5-5 2l-2-2H9l-2 2c-3 3-5.4 2-5-2C3 8 4 6 8 6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h7v14H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m5 13 7-8 7 8m-7-8v15"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><path d="M3 6h15a3 3 0 0 1 0 6H6a3 3 0 1 0 0 6h14m-4-4 4 4-4 4"/></symbol>
+  <filter id="wear"><feTurbulence type="fractalNoise" baseFrequency=".41" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 6 0 0 0 -1.5"/><feComposite in="SourceGraphic" operator="in"/></filter>
+</svg>
+<canvas id="scene" hidden aria-label="Conduite du 4×4 dans la Sierra Roja"></canvas>
+<main id="menu">
+  <header>
+    <a class="brand" href="index.html"><svg viewBox="0 0 52 32" width="48" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 29 20 2l7 10-5 7-3-5L9 29zm15 0L34 2l18 27H30l5-7h4l-5-8-10 15Z"/></svg>MJEUX</a>
+    <nav>
+      <button id="help" class="glass" aria-label="Commandes"><svg><use href="#pad"/></svg><span>Commandes</span></button>
+      <button class="glass fullscreen" title="Plein écran" aria-label="Plein écran"><svg><use href="#full"/></svg></button>
+    </nav>
+  </header>
+  <section class="garage">
+    <div class="overline"><i></i>Monde ouvert</div>
+    <h1 aria-label="Dustline 4×4"><span>DUSTLINE</span><strong><b></b>4×4</strong></h1>
+    <div class="modes">
+      <button class="action primary" id="free"><svg><use href="#play"/></svg>Exploration libre</button>
+      <button class="action" id="race"><svg><use href="#clock"/></svg>Raid chrono</button>
+    </div>
+    <p id="loading" role="status" hidden>Préparation du terrain…</p>
+  </section>
+  <footer><svg><use href="#pin"/></svg><strong>Sierra Roja</strong><span id="completion"></span></footer>
+</main>
+<section id="hud" hidden>
+  <div id="status"><small id="mode"></small><b id="score"></b></div>
+  <button id="direction" title="Ouvrir la carte"><svg id="needle"><use href="#arrow"/></svg><span><b id="destination"></b><small id="distance"></small></span></button>
+  <nav id="controls">
+    <button class="glass" id="recover" title="Retour sur piste (R)" aria-label="Retour sur piste"><svg><use href="#reset"/></svg></button>
+    <button class="glass" id="camera" title="Changer de vue (V)" aria-label="Changer de vue"><svg><use href="#cam"/></svg></button>
+    <button class="glass" id="stop" title="Pause (Échap)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  </nav>
+  <button id="mini" aria-label="Carte (M)"><canvas width="336" height="336" id="radar"></canvas><span><svg><use href="#map"/></svg> Carte</span></button>
+  <div id="gauge"><div><em id="gear">N</em><b id="speed">0</b><span>km/h</span></div><i><u id="bar"></u></i><small id="surface"></small></div>
+  <div id="tips"><kbd>↑ ↓</kbd> Accélérer / Freiner &nbsp; <kbd>← →</kbd> Tourner &nbsp; <kbd>Espace</kbd> Déraper &nbsp; <kbd>M</kbd> Carte</div>
+  <div id="toast" role="status"></div>
+  <div id="touch">
+    <div><button data-key="left" aria-label="Gauche"><svg><use href="#arrow"/></svg></button><button data-key="right" aria-label="Droite"><svg><use href="#arrow"/></svg></button></div>
+    <div><button data-key="hand" aria-label="Frein à main">P</button><button data-key="back" aria-label="Frein ou marche arrière"><svg><use href="#arrow"/></svg></button><button data-key="gas" aria-label="Accélérer"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+</section>
+<dialog id="panel" aria-labelledby="heading">
+  <button id="dismiss" class="glass" aria-label="Fermer"><svg><use href="#close"/></svg></button>
+  <div class="overline"><i></i>Dustline 4×4</div><h2 id="heading"></h2>
+  <section id="instructions">
+    <p>Franchis les fanions jaunes des huit sites dans l’ordre de ton choix. En raid, suis la flèche et passe les sites dans l’ordre indiqué. Le chrono démarre dès que tu accélères ou recules.</p>
+    <dl><dt>Conduire</dt><dd>Flèches · ZQSD · WASD</dd>
+    <dt>Frein à main</dt><dd>Espace · P tactile</dd>
+    <dt>Carte et destination</dt><dd>M</dd>
+    <dt>Changer de vue</dt><dd>V</dd>
+    <dt>Retour sur piste</dt><dd>R · +5 s en raid</dd>
+    <dt>Pause</dt><dd>Échap</dd></dl>
+    <p>Maintiens le frein pour reculer. Sur écran tactile, utilise les flèches en bas de l’écran. Fais glisser le décor pour regarder autour du 4×4 en vue extérieure.</p>
+  </section>
+  <section id="atlas" hidden>
+    <canvas id="chart" width="920" height="920" aria-label="Carte de la Sierra Roja"></canvas>
+    <div><p id="mapInfo"></p><div id="siteList"></div></div>
+  </section>
+  <section id="result" hidden><strong id="finalTime"></strong><p id="record"></p></section>
+  <section id="pauseMenu" hidden>
+    <p id="progress"></p>
+    <button class="action" id="showMap">Carte</button>
+    <button class="action" id="how">Commandes</button>
+    <button class="action fullscreen">Plein écran</button>
+  </section>
+  <button id="resume" class="action primary">Reprendre</button>
+  <button class="plain" id="again">Recommencer le raid</button>
+  <button class="plain" id="leave">Menu principal</button>
+</dialog>
+</body></html>
