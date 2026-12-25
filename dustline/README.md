@@ -1,30 +1,45 @@
 # Dustline 4×4
 
-[Jouer dans le navigateur](https://gabworkbrd.github.io/mjeux/dustline.html)
+[Désert de la Sierra Roja](https://gabworkbrd.github.io/mjeux/dustline.html) · [Montagne du Val des Cimes](https://gabworkbrd.github.io/mjeux/dustline.html?monde=cimes)
 
-Traverse la Sierra Roja au volant du 4×4 jaune. La piste devant toi passe sous la Grande Arche. Ensuite, bifurque vers le village à gauche ou coupe à travers les dunes pour rejoindre le lagon.
+Choisis un monde en haut de l’écran, puis lance **Exploration libre** ou **Raid chrono**. Les deux cartes ont chacune huit sites. Le navigateur conserve séparément les découvertes et le meilleur temps de chaque monde si le stockage local est disponible.
 
-- En **exploration libre**, découvre les huit sites dans l’ordre que tu veux. Ouvre la carte et clique sur un site ou sur le terrain pour choisir un cap. La flèche indique la direction à vol d’oiseau.
-- En **raid chrono**, valide les huit sites dans l’ordre. Le temps commence au premier coup d’accélérateur ou en marche arrière. Le retour sur piste ajoute cinq secondes.
+## Premier franchissement
 
-Les découvertes et le meilleur chrono restent dans le stockage local du navigateur si celui-ci est disponible. La position du véhicule est réinitialisée au départ de chaque sortie.
+Au départ du Val des Cimes, active la gamme courte **4L**. Descends la piste entre les sapins et passe le premier tronc lentement. Dans le gué, surveille la profondeur sous le compteur. Le courant pousse le 4×4 sur le côté. Sur l’autre rive, aligne chaque côté de la voiture sur un des deux troncs qui traversent la saignée. Le compteur indique combien de roues prennent appui sur le bois.
+
+La gamme courte augmente le couple à basse vitesse et le frein moteur. La gamme longue convient aux pistes dégagées. Chaque roue suit le relief, les troncs et les pierres franchissables. La neige réduit l’adhérence. L’eau ralentit le véhicule et nettoie la boue.
+
+Une collision déforme la carrosserie du côté de l’impact et réduit la puissance. Les chocs importants peuvent aussi fissurer la vitre arrière et faire fumer le moteur. La clé indique l’état restant du 4×4. Pour réparer, arrête-toi et touche la clé ou appuie sur **T**. Le retour sur piste conserve les dégâts. Une nouvelle sortie commence avec un véhicule intact.
+
+## Commandes
 
 | Commande | Effet |
 |---|---|
 | Flèches, ZQSD ou WASD | Conduire, freiner et reculer |
 | Espace | Frein à main |
+| E | Activer ou désactiver la gamme courte 4L |
+| T | Réparer à l’arrêt, avec 12 s de pénalité en raid |
+| R | Retour à la piste la plus proche, avec 5 s de pénalité en raid |
 | M | Carte |
 | V | Vue de poursuite, éloignée ou capot |
 | Glisser sur le décor | Regarder autour du véhicule en vue extérieure |
-| R | Retour à la piste la plus proche |
 | Échap | Pause |
 
-Les commandes tactiles apparaissent sur mobile. Maintiens la flèche vers le bas pour reculer. Le bouton P sert de frein à main.
+En exploration libre, touche la carte pour choisir un site ou poser un repère. La flèche indique la direction à vol d’oiseau. En raid, valide les huit sites dans l’ordre. Le chrono démarre à la première accélération ou en marche arrière.
 
-## Exécution locale
+Sur mobile, maintiens la flèche vers le bas pour reculer. Le bouton P sert de frein à main.
 
-Depuis la racine du dépôt, lance `python3 -m http.server 8000 --bind 127.0.0.1` et ouvre [dustline.html](http://127.0.0.1:8000/dustline.html). Aucune compilation nécessaire. La vue de dessus en Canvas prend le relais quand WebGL est indisponible.
+## Développement
 
-Teste la conduite, les collisions, le dépannage et un parcours complet avec `node tests/dustline.cjs`.
+Depuis la racine du dépôt, lance `python3 -m http.server 8000 --bind 127.0.0.1` et ouvre [le jeu](http://127.0.0.1:8000/dustline.html). Aucune compilation nécessaire. La vue de dessus en Canvas prend le relais quand WebGL est indisponible.
 
-Le jeu réutilise [Three.js r160](../vtt/THREE-LICENSE.txt) et la [police Barlow Condensed](../vtt/OFL.txt) du dépôt. Illustration du menu créée pour Dustline avec ImageGen. Le relief et les modèles sont produits par le code du jeu.
+Lance `node tests/dustline.cjs` pour tester les collisions, les réparations, le franchissement des troncs, les deux torrents et un parcours complet sur chaque carte.
+
+Les fichiers WebP des matériaux contiennent les composantes X et Y de la normale dans les canaux rouge et vert et l’intensité du sol dans le canal bleu. Les shaders appliquent les couleurs de chaque environnement. Les reflets des cours d’eau proches sont calculés dans une caméra miroir de résolution réduite.
+
+## Ressources
+
+- [Three.js r160](../vtt/THREE-LICENSE.txt), [Barlow Condensed](../vtt/OFL.txt) et l’atlas de sapins du jeu Gravity DH.
+- Textures [CC0 de Poly Haven](https://polyhaven.com/license) adaptées pour ce jeu. Le désert utilise [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01), [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) et [Cliff Side](https://polyhaven.com/a/cliff_side). La montagne utilise [Snow 02](https://polyhaven.com/a/snow_02), [Muddy Tracks](https://polyhaven.com/a/muddy_tracks) et [Rock 3](https://polyhaven.com/a/rock_3).
+- Illustrations des deux menus créées pour Dustline avec ImageGen. Terrain, 4×4 et accessoires produits par le code du jeu.

@@ -1,42 +1,47 @@
 'use strict';
-function decorate(T,scene,batch){
+function decorate(T,scene,batch,land){
   const {obstacles,props,sites,seed,ground}=Sierra;
   const rand=seed(4694), pi=Math.PI, {sin,cos}=Math;
-  const groups=new Map();
+  const groups=new Map(), stones=new Map();
   function region(x,z) {
     const key=Math.floor(x/128)+100*Math.floor(z/128);
     if(!groups.has(key))groups.set(key,batch());
     return groups.get(key);
   }
+  function rocky(x,z){
+    const key=Math.floor(x/200)+100*Math.floor(z/200);
+    if(!stones.has(key))stones.set(key,batch());
+    return stones.get(key);
+  }
   function mesa(x,y,z,r,h,far=false){
-    const {cyl}=region(x,z);
-    const rot=rand()*6, sides=6+Math.floor(rand()*4);
-    const layers=[[0,1.21,0xc35734],[.24,.87,0xd55930],[.31,.84,0xeb7741],
-      [.39,.71,0xbc422b],[.68,.64,0xd95331],[.73,.63,0xe37542],
-      [.75,.61,0xaf3c27],[.95,.58,0xcc4a2b],[1,.54,0xff8845]];
-    const start=far?-25:y-Math.max(6,r*.35);
-    const height=y+h-start;
-    if(far){
-      cyl(0xb24b39,x,start+height*.48,z,r,height*.96,sides,0,rot,0,.51);
-      cyl(0xd76943,x,start+height*.98,z,r*.53,height*.055,sides,0,rot,0,.91);
-      return;
+    // Share erosion features across successive strata while varying the silhouette.
+    const sides=far?16:36,levels=far?9:26;
+    const geo=new T.CylinderGeometry(1,1,1,sides,levels,true);
+    const vert=geo.attributes.position;
+    for(let i=0;i<vert.count;i++){
+      const u=vert.getX(i),v=vert.getZ(i),t=vert.getY(i)+.5;
+      const crag=Sierra.noise(x+u*r,z+v*r,7);
+      const shelf=Sierra.noise(x+u*r+t*3,z+v*r-t*5,3);
+      const radius=r*(.78+.49*(1-Sierra.smooth(.04,.44,t))-.16*t
+        +crag*.162+shelf*.091+.043*Math.sin(t*46+crag)-.095*Sierra.smooth(.89,1,t));
+      const drop=far?45:r*.39;
+      vert.setXYZ(i,u*radius,h*t-drop*(1-t)+h*t*(.065*crag+.028*shelf),v*radius);
     }
-    for(let i=1;i<layers.length;i++){
-      const [a,b,col]=layers[i-1],[u,v]=layers[i];
-      cyl(col,x,start+(a+u)*height/2,z,b*r,height*(u-a)+.08,sides,0,rot,0,v/b);
-    }
-    for(let i=0;i<9;i++){
-      const a=i/9*2*pi, d=r*(.55+rand()*.21);
-      const high=height*(.35+rand()*.64), w=r*(.175+rand()*.16);
-      cyl(i%2?0xc04528:0xdb5e35,x+cos(a)*d,start+high*.5,z+sin(a)*d,w,high,6,0,a,0,.47);
-      if(i%3===0)cyl(0xf0874b,x+cos(a)*d,start+high,z+sin(a)*d,w*.48,h*.035,6,0,a,0,.91);
+    const b=rocky(x,z);
+    b.add(geo,0xffffff,x,y,z,1,1,1);
+    b.rock(0xffffff,x,y+h*.94,z,r*.672,h*.087,r*.632,0,rand()*3);
+    if(!far)for(let i=0;i<23;i++){
+      const a=i/23*pi*2,d=r*(.67+rand()*.28),k=r*(.1+rand()*.19);
+      const xx=x+d*cos(a),zz=z+d*sin(a);
+      b.rock(0xffffff,xx,ground(xx,zz),zz,k,k*(.72+rand()*2),k*.78,.18,a);
     }
   }
   for(const p of [...obstacles,...props]){
+    if(p.kind==='pine')continue;
     const {x,z,kind,r,height:h}=p, y=ground(x,z);
     const {box,cyl,rock}=region(x,z);
     if(kind==='mesa'||kind==='skyline'||kind==='arch')mesa(x,y,z,r,h,kind==='skyline');
-    if(kind==='rock')rock(0xac462d,x,y+.22*h,z,r,h*.73,r*.91,rand(),rand()*4);
+    if(kind==='rock')rocky(x,z).rock(0xac462d,x,y+.22*h,z,r,h*.73,r*.91,rand(),rand()*4);
     if(kind==='bush'){
       for(let i=0;i<6;i++)cyl(i%2?0xa2a34b:0x697736,x,y+h*.24,z,h*.125,h,4,.34+i*.15,i*2.4,0,0);
     }
@@ -97,11 +102,13 @@ function decorate(T,scene,batch){
       box(0x4c3434,x,y+.9,z-2.25,2.24,2.54,.12,-.75);
     }
   }
-  const arch=region(0,300),y=ground(0,300);
+  if(!Sierra.mountain){
+  const arch=rocky(0,300),y=ground(0,300);
   for(let i=-5;i<=5;i++){
     arch.rock(i%3?0xc74a2b:0xe26230,i*2.56,y+20-i*i*.12,300,4,3.16,4.2,0,i*.26,-i*.08);
   }
   arch.box(0xe6783b,0,y+22,300,18,1.2,6);
+  }else decorateAlps(T,scene,region,rocky,land);
   // A pair of striped pennants marks the centre of each discovery zone.
   for(const p of sites){
     const a=region(p.x,p.z);
@@ -118,7 +125,137 @@ function decorate(T,scene,batch){
     const path=Sierra.roads[i%Sierra.roads.length], [x0,z0]=path[Math.floor(rand()*path.length)];
     const x=x0+(rand()-.5)*35,z=z0+(rand()-.5)*35,r=.05+rand()**3*.49;
     if(Sierra.onRoad(x,z)&&r>.16)continue;
-    region(x,z).rock(i%2?0xba613d:0xd9864f,x,ground(x,z),z,r,r*.52,r*.81,0,rand()*3);
+    region(x,z).rock(Sierra.mountain?(i%2?0x736962:0x5c534d):(i%2?0xba613d:0xd9864f),x,ground(x,z),z,r,r*.52,r*.81,0,rand()*3);
   }
   for(const b of groups.values())scene.add(b.mesh());
+  for(const b of stones.values()){
+    const mesh=b.mesh();mesh.material=land.rock;scene.add(mesh);
+  }
+}
+
+function decorateAlps(T,scene,region,rocky,land){
+  const {size,ground,noise,logs,trees,smooth,rubble}=Sierra;
+  const rand=Sierra.seed(799),pi=Math.PI;
+  // Continue all four edges of the playable terrain into craggy snowfields.
+  for(let side=0;side<4;side++){
+    const geo=new T.PlaneGeometry(1,1,256,80),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const span=p.getX(i)*2,t=.5-p.getY(i),rad=size+t*1090;
+      const x=[span,-1,-span,1][side]*rad;
+      const z=[-1,-span,1,span][side]*rad;
+      let y=ground(x*size/rad,z*size/rad);
+      const ridge=1-Math.abs(noise(x,z,173));
+      const crest=218+166*ridge+146*noise(x,z,315)+58*noise(x,z,69)+21*noise(x,z,23);
+      y=Sierra.mix(y,crest+rad*.092,smooth(0,.39,t));
+      p.setXYZ(i,x,y,z);
+    }
+    const idx=geo.index.array;
+    // Orient every face toward the sky for slope-dependent snow cover.
+    const a=new T.Vector3().fromBufferAttribute(p,idx[0]),b=new T.Vector3().fromBufferAttribute(p,idx[1]),c=new T.Vector3().fromBufferAttribute(p,idx[2]);
+    if(b.sub(a).cross(c.sub(a)).y<0)for(let k=0;k<idx.length;k+=3)[idx[k],idx[k+1]]=[idx[k+1],idx[k]];
+    geo.computeVertexNormals();
+    scene.add(new T.Mesh(geo,land.rock));
+  }
+  for(const p of Sierra.obstacles.filter(o=>o.kind==='hut')){
+    const {x,z}=p,y=ground(x,z);
+    const {box,cyl}=region(x,z);
+    box(0x56352a,x,y+1,z,8.5,8,7.7);
+    for(let j=0;j<12;j++)box(j%2?0x754836:0x603824,x,y+j*.425,z,8.64,.405,7.84);
+    for(const s of [-1,1]){
+      box(0x40312b,x+s*2.39,y+6,z,5.75,.41,9.2,0,0,-s*.43);
+      box(0xf7fbff,x+s*2.39,y+6.32,z,5.75,.36,9.2,0,0,-s*.43);
+      box(0x2a292b,x,y+1.52,z+s*3.95,1.74,3.35,.13);
+      for(const d of [-1,1]){
+        box(0x281e16,x+d*2.52,y+2.42,z+s*3.964,1.66,1.7,.143);
+        box(0xffbf5c,x+d*2.52,y+2.42,z+s*4.06,1.39,1.4,.08);
+        box(0x282420,x+d*2.52,y+2.42,z+s*4.13,.09,1.5,.08);
+        box(0x282420,x+d*2.52,y+2.42,z+s*4.13,1.4,.09,.08);
+      }
+    }
+    cyl(0x523c31,x+2,y+7.13,z-2,.51,3.1,8);
+  }
+  for(const l of logs){
+    const len=Math.hypot(l.dx,l.dz,l.dy),a=Math.atan2(l.dx,l.dz),b=Math.acos(l.dy/len);
+    const {cyl}=region(l.x,l.z);
+    const along=(f)=>[l.x+l.dx*f,l.y+l.dy*f,l.z+l.dz*f];
+    cyl(0x644333,...along(.5),l.r,len,16,b,a);
+    for(const end of [0,1]){
+      cyl(0xd19a58,...along(end),l.r*.89,.017,16,b,a);
+      cyl(0x9c5e33,...along(end),l.r*.60,.022,16,b,a);
+      cyl(0xe4b579,...along(end),l.r*.55,.027,16,b,a);
+    }
+    for(let j=0;j<15;j++){
+      const t=rand(),u=rand()*2*pi;
+      const [x,y,z]=along(t);
+      const m=l.r*.976*Math.cos(u),k=l.r*.976*Math.sin(u);
+      cyl(j%2?0x4a2d21:0x815b3f,x+m*Math.cos(a)+k*Math.cos(b)*Math.sin(a),y-k*Math.sin(b),z-m*Math.sin(a)+k*Math.cos(b)*Math.cos(a),
+        .019,len*Math.min(.39,t*2,(1-t)*2),5,b,a);
+    }
+    for(const t of [.09,.882]){
+      const [x,y,z]=along(t);
+      cyl(0x492f20,x+l.r*.65,y+l.r*.54,z,l.r*.37,l.r*2.32,7,.35,a,.89,.73);
+    }
+  }
+  for(const s of rubble)rocky(s.x,s.z).rock(0x49403b,s.x,s.y,s.z,s.r,s.r,s.r,0,rand()*3);
+  // Gravel accumulates on both edges of the streams. Small stones sit
+  // below the tyre tread height and do not act as hard barriers.
+  for(const river of Sierra.rivers)for(let j=0;j<3900;j++){
+    const x=rand()*1490-745;
+    const z=river.center(x)+(j%2?1:-1)*(7+rand()*12);
+    const y=ground(x,z),r=.064+rand()**3*.36;
+    if(Math.abs(y-river.level)<.72)
+      rocky(x,z).rock(0xffffff,x,y,z,r,.61*r,r*(.5+rand()*.57),.22,rand()*3);
+  }
+  // Timber remnants of the collapsed crossing at the north ford.
+  for(const side of [-1,1]){
+    const x=-424,z=Sierra.rivers[1].center(x)+side*19;
+    const {box,cyl}=region(x,z);
+    for(let i=0;i<6;i++){
+      const dz=z-side*i*1.12;
+      box(0x714633,x,ground(x,z)+.37-i*.06,dz,4.9,.26,.95,.11,rand()*.12);
+    }
+    for(const j of [-1,1]){
+      cyl(0x493227,x+j*2.35,ground(x,z),z,.23,4,9);
+      box(0x5f3d28,x+j*1.95,ground(x,z)+.07,z-side*2.85,.41,.42,7.4,-side*.06);
+    }
+  }
+  // Crossed photographs retain the fine outline of the needles at a distance.
+  const needles=new T.TextureLoader().load('vtt/fir.webp');needles.colorSpace=T.SRGBColorSpace;
+  const pine=new T.MeshLambertMaterial({map:needles,side:T.DoubleSide,alphaTest:.49});
+  pine.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      float cover=smoothstep(.072,.265,diffuseColor.g+diffuseColor.r*.46);
+      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.55,.78,.81)+vec3(.009,.025,.032),
+        vec3(.75,.85,.93),cover*.91);
+    `);
+  };
+  const chunks=new Map();
+  for(const tree of trees){
+    const key=Math.floor(tree.x/170)+100*Math.floor(tree.z/170);
+    if(!chunks.has(key))chunks.set(key,[]);
+    chunks.get(key).push(tree);
+  }
+  // Taper the crop to exclude needles belonging to the adjacent atlas tree.
+  const geo=new T.PlaneGeometry(1,1,1,20);geo.translate(0,.5,0);
+  const uv=geo.attributes.uv;
+  for(let i=0;i<uv.count;i++){
+    const t=uv.getY(i);
+    const right=t<.27?.267:t<.42?.291:t<.58?.306:.316;
+    const u=.009+uv.getX(i)*(right-.009);
+    uv.setX(i,u);geo.attributes.position.setX(i,(u-.162)*3.27);
+  }
+  const dummy=new T.Object3D();
+  for(const group of chunks.values()){
+    const forest=new T.InstancedMesh(geo,pine,group.length*2);
+    group.forEach(({x,z,height:h},i)=>{
+      const y=ground(x,z);
+      const theta=rand()*pi;
+      dummy.position.set(x,y-.33,z);dummy.scale.set(h*(.312+rand()*.106),h,1);
+      for(let f=0;f<2;f++){
+        dummy.rotation.set(0,theta+pi*f*.5,0);dummy.updateMatrix();forest.setMatrixAt(i*2+f,dummy.matrix);
+      }
+    });
+    forest.castShadow=forest.receiveShadow=true;scene.add(forest);
+  }
 }

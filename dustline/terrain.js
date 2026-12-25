@@ -2,6 +2,7 @@
 // A single paint pass supplies the surface, the atlas and the overhead renderer.
 function paintSierra(map=false) {
   const {roads,ground,obstacles,props,seed,size}=Sierra;
+  const {mountain,waterAt}=Sierra;
   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
   const w=canvas.width=canvas.height=map?1024:3072;
   const rand=seed(777), s=w/(size*2);
@@ -16,10 +17,19 @@ function paintSierra(map=false) {
     const c=ground(x,z)>38?'#a4422720':rand()<.5?'#ffdc801c':'#cc4d1f15';
     ellipse(x,z,rand()*62,rand()*20,c,-.4+rand()*.45);
   }
-  if(map){
+  if(mountain){
+    // Relief shading stays legible at both atlas and radar scale.
+    for(let i=-768;i<768;i+=4)for(let j=-768;j<768;j+=4){
+      const h=ground(i,j),slope=ground(i-4,j-4)-ground(i+4,j+4);
+      const v=Sierra.clamp(Math.floor(146+h*.43-slope*4),85,235);
+      ctx.fillStyle='rgb('+(v-15)+','+(v+6)+','+(v+14)+')';ctx.fillRect(i,j,4.2,4.2);
+      if(h%20<1){ctx.fillStyle='#15334228';ctx.fillRect(i,j,4,4)}
+    }
+  }
+  if(map||mountain){
     ctx.fillStyle='#267c7a';
     for(let i=-768;i<768;i+=3)for(let j=-768;j<768;j+=3)
-      if(ground(i,j)<0)ctx.fillRect(i,j,4,4);
+      if(ground(i,j)<waterAt(i,j))ctx.fillRect(i,j,4,4);
     ctx.strokeStyle='#4b2a1c24';ctx.lineWidth=1;
     for(let i=-768;i<768;i+=96){
       ctx.beginPath();ctx.moveTo(-768,i);ctx.lineTo(768,i);ctx.moveTo(i,-768);ctx.lineTo(i,768);ctx.stroke();
@@ -41,6 +51,8 @@ function paintSierra(map=false) {
   }
   if(map){
     paths(11,'#8e5539'); paths(6,'#ffe6b4');
+  } else if(mountain){
+    paths(6,'#645148',1.8);paths(4,'#937254',.4);
   } else {
     paths(15,'#af503528',3);paths(12,'#b65b38ab',1.8);
     paths(10,'#ed9f69',1.3);paths(8,'#ffc386',.6);
@@ -53,12 +65,19 @@ function paintSierra(map=false) {
       ctx.fillRect(x,z,r*1.4,r*.61);
     }
   }
+  if(!mountain){
   ctx.fillStyle=map?'#ffe9b2':'#8d665a';ctx.fillRect(-52,-523,282,16);
   ctx.fillStyle='#ffe1a0';
   for(let i=0;i<19;i++)ctx.fillRect(-49+i*15,-515.45,7,.9);
+  }else{
+    ctx.strokeStyle='#523426';ctx.lineWidth=map?3:1;
+    for(const l of Sierra.logs){
+      ctx.beginPath();ctx.moveTo(l.x,l.z);ctx.lineTo(l.x+l.dx,l.z+l.dz);ctx.stroke();
+    }
+  }
   for(const p of [...props,...obstacles]){
     const {x,z,kind,r,height:h}=p;
-    if(kind==='skyline')continue;
+    if(kind==='skyline'||kind==='pine')continue;
     const big=kind==='mesa'||kind==='arch';
     if(map && !big && r<4)continue;
     if(!map) {

@@ -6,15 +6,17 @@
 <meta name="theme-color" content="#111d20">
 <title>Dustline 4×4 · Sierra Roja | Mjeux</title>
 <link rel="preload" href="vtt/barlow.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="dustline/style.css">
+<link rel="stylesheet" href="dustline/style.css?v=2">
 <script defer src="vtt/three.min.js"></script>
-<script defer src="dustline/world.js"></script>
-<script defer src="dustline/terrain.js"></script>
-<script defer src="dustline/model.js"></script>
-<script defer src="dustline/scenery.js"></script>
-<script defer src="dustline/view.js"></script>
-<script defer src="dustline/atlas.js"></script>
-<script defer src="dustline/game.js"></script>
+<script defer src="dustline/world.js?v=2"></script>
+<script defer src="dustline/terrain.js?v=2"></script>
+<script defer src="dustline/model.js?v=2"></script>
+<script defer src="dustline/scenery.js?v=2"></script>
+<script defer src="dustline/surface.js?v=2"></script>
+<script defer src="dustline/water.js?v=2"></script>
+<script defer src="dustline/view.js?v=2"></script>
+<script defer src="dustline/atlas.js?v=2"></script>
+<script defer src="dustline/game.js?v=2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -29,6 +31,9 @@
   <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
   <symbol id="map" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6-14v17"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="m5 13 7-8 7 8m-7-8v15"/></symbol>
+  <symbol id="spanner" viewBox="0 0 24 24"><path d="M21 6a6 6 0 0 1-7.9 7.6l-7.6 7.5a2.1 2.1 0 0 1-3-3l7.5-7.6A6 6 0 0 1 17.4 3l-4.1 4.1 3.6 3.4Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+  <symbol id="peak" viewBox="0 0 24 24"><path d="M1 20 9 5l4 7 3-5 7 13ZM6 11l3 2 2-3m2 2-2 4"/></symbol>
   <symbol id="route" viewBox="0 0 24 24"><path d="M3 6h15a3 3 0 0 1 0 6H6a3 3 0 1 0 0 6h14m-4-4 4 4-4 4"/></symbol>
   <filter id="wear"><feTurbulence type="fractalNoise" baseFrequency=".41" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 6 0 0 0 -1.5"/><feComposite in="SourceGraphic" operator="in"/></filter>
 </svg>
@@ -36,6 +41,10 @@
 <main id="menu">
   <header>
     <a class="brand" href="index.html"><svg viewBox="0 0 52 32" width="48" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 29 20 2l7 10-5 7-3-5L9 29zm15 0L34 2l18 27H30l5-7h4l-5-8-10 15Z"/></svg>MJEUX</a>
+    <nav class="biomes" aria-label="Choisir le monde">
+      <a href="dustline.html" id="desert"><svg><use href="#sun"/></svg>Désert</a>
+      <a href="dustline.html?monde=cimes" id="peaks"><svg><use href="#peak"/></svg>Montagne</a>
+    </nav>
     <nav>
       <button id="help" class="glass" aria-label="Commandes"><svg><use href="#pad"/></svg><span>Commandes</span></button>
       <button class="glass fullscreen" title="Plein écran" aria-label="Plein écran"><svg><use href="#full"/></svg></button>
@@ -50,10 +59,14 @@
     </div>
     <p id="loading" role="status" hidden>Préparation du terrain…</p>
   </section>
-  <footer><svg><use href="#pin"/></svg><strong>Sierra Roja</strong><span id="completion"></span></footer>
+  <footer><svg><use href="#pin"/></svg><strong id="landName">Sierra Roja</strong><span id="completion"></span></footer>
 </main>
 <section id="hud" hidden>
   <div id="status"><small id="mode"></small><b id="score"></b></div>
+  <div id="systems">
+    <button class="glass" id="range" aria-pressed="false" title="Gamme courte (E)" aria-label="Gamme courte">4L</button>
+    <button class="glass" id="fix" title="Réparer à l’arrêt (T)" aria-label="Réparer à l’arrêt"><svg><use href="#spanner"/></svg><b id="condition"></b></button>
+  </div>
   <button id="direction" title="Ouvrir la carte"><svg id="needle"><use href="#arrow"/></svg><span><b id="destination"></b><small id="distance"></small></span></button>
   <nav id="controls">
     <button class="glass" id="recover" title="Retour sur piste (R)" aria-label="Retour sur piste"><svg><use href="#reset"/></svg></button>
@@ -79,7 +92,10 @@
     <dt>Carte et destination</dt><dd>M</dd>
     <dt>Changer de vue</dt><dd>V</dd>
     <dt>Retour sur piste</dt><dd>R · +5 s en raid</dd>
+    <dt>Gamme courte 4L</dt><dd>E</dd>
+    <dt>Réparer à l’arrêt</dt><dd>T · +12 s en raid</dd>
     <dt>Pause</dt><dd>Échap</dd></dl>
+    <p>En montée, dans l’eau et sur les troncs, enclenche la gamme courte 4L pour avancer lentement avec plus de couple. Les chocs endommagent la carrosserie et réduisent la puissance. À l’arrêt, touche la clé pour réparer.</p><br>
     <p>Maintiens le frein pour reculer. Sur écran tactile, utilise les flèches en bas de l’écran. Fais glisser le décor pour regarder autour du 4×4 en vue extérieure.</p>
   </section>
   <section id="atlas" hidden>

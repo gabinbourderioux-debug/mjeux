@@ -4,7 +4,14 @@
   const {sites,home,clamp,drive,carAt,rescue}=Sierra;
   const panel=$('panel'), directions={ArrowUp:'gas',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',
     z:'gas',w:'gas',q:'left',a:'left',s:'back',d:'right',' ':'hand'};
-  const savedKey='mjeux.dustline.v1';
+  const {mountain,name}=Sierra;
+  const savedKey=mountain?'mjeux.dustline.cimes.v1':'mjeux.dustline.v1';
+  document.body.classList.toggle('winter',mountain);
+  $(mountain?'peaks':'desert').setAttribute('aria-current','page');
+  $('landName').textContent=name;
+  document.title='Dustline 4×4 · '+name+' | Mjeux';
+  $('chart').setAttribute('aria-label','Carte · '+name);
+  $('scene').setAttribute('aria-label','Conduite du 4×4 · '+name);
   let saved={};
   try {saved=JSON.parse(localStorage.getItem(savedKey))||{}}catch{}
   const found=new Set(sites.filter(p=>Array.isArray(saved.found)&&saved.found.includes(p.id)).map(p=>p.id));
@@ -65,6 +72,7 @@
         view.draw(car,cam,goal,0,orbit);
         if(!view.three)toast('Vue de dessus · WebGL indisponible');
         else if(mode==='raid')toast('Relie les 8 sites dans l’ordre');
+        else if(mountain)toast('Pour franchir les troncs, active 4L');
         else if(!goal)toast('Tous les sites ont été découverts !');
       }catch(e){console.error(e);menu();$('completion').textContent='Chargement impossible. Actualise la page.'}
       finally{busy=false;$('loading').hidden=true}
@@ -78,7 +86,7 @@
     playing=false;release();page=type;from=back;
     const finish=type==='finish',pause=type==='pause',atlas=type==='map';
     $('pauseMenu').hidden=!pause;$('atlas').hidden=!atlas;$('instructions').hidden=type!=='help';$('result').hidden=!finish;
-    $('heading').textContent={map:'Sierra Roja',help:'Commandes',pause:'Pause',finish:'Raid terminé'}[type];
+    $('heading').textContent={map:name,help:'Commandes',pause:'Pause',finish:'Raid terminé'}[type];
     panel.classList.toggle('wide',atlas);
     $('again').hidden=!(pause&&mode==='raid');
     $('leave').hidden=!(pause||finish);
@@ -141,7 +149,7 @@
       for(const p of sites){
         if(!found.has(p.id)&&distance(p)<12){
           found.add(p.id);save();
-          message=found.size===8?'Sierra Roja explorée à 100 % !':p.name+'  ·  '+found.size+' / 8';
+          message=found.size===8?'Exploration terminée à 100 % !':p.name+'  ·  '+found.size+' / 8';
         }
       }
       if(goal && distance(goal)<12){
@@ -158,13 +166,30 @@
     $('speed').textContent=Math.round(v);
     $('gear').textContent=v<.9?'N':car.speed<0?'R':Math.min(5,1+Math.floor(v/28));
     $('bar').style.width=Math.min(100,v/1.49)+'%';
-    $('surface').textContent=car.air?'En vol':car.water?'Eau':car.road?'Piste':'Hors-piste';
-    $('destination').textContent=goal?goal.name:'Sierra Roja';
+    $('surface').textContent=car.air?'En vol':car.log?'Appui · '+car.log+(car.log===1?' roue':' roues'):car.water?'Gué · '+Math.round(car.depth*100)+' cm':car.road?(mountain?'Terre':'Piste'):mountain?'Neige':'Sable';
+    const health=Math.round(100-car.damage);
+    $('condition').textContent=health+' %';
+    $('fix').classList.toggle('hurt',health<95);$('fix').classList.toggle('critical',health<=35);
+    $('range').setAttribute('aria-pressed',String(car.low));
+    $('hud').classList.toggle('shock',car.hit>.16);
+    $('destination').textContent=goal?goal.name:name;
     $('distance').textContent=goal?meters(distance(goal)):'Ouvrir la carte';
     const a=goal?Math.atan2(goal.x-car.x,car.z-goal.z):0;
     $('needle').style.transform='rotate('+(a-(view.three?car.yaw+orbit:0))+'rad)';
     $('tips').hidden=car.travel>55;
     if(force||frame%4===0)map.paint($('radar'),car,goal,mode==='raid'?new Set(sites.slice(0,race).map(p=>p.id)):found);
+  }
+  function toggleRange(){
+    if(!playing)return;
+    car.low=!car.low;
+    toast(car.low?'4L · Gamme courte':'4H · Gamme longue');
+  }
+  function fix(){
+    if(!playing)return;
+    if(!car.damage)return toast('4×4 en bon état');
+    if(!Sierra.repair(car))return toast('Arrête le 4×4 pour réparer');
+    if(mode==='raid')elapsed+=12;
+    toast(mode==='raid'?'Réparé · +12 s':'4×4 réparé');
   }
   function recover(){
     if(!playing)return;
@@ -183,12 +208,14 @@
     const dt=clamp((now-previous)/1000,0,.1);previous=now;frame++;
     if(keys.gas||keys.back)moving=true;
     if(!drag)orbit*=Math.exp(-dt*5);
+    const hits=car.crashes;
     carry+=dt;
     while(carry>=1/120 && playing){
       if(mode==='raid'&&moving)elapsed+=1/120;
       drive(car,keys,1/120);checkpoint();carry-=1/120;
     }
     if(!playing)return;
+    if(car.crashes>hits)toast('Choc · État du 4×4 à '+Math.round(100-car.damage)+' %');
     view.draw(car,cam,goal,dt,orbit);refresh(false);
   }
   function pause(){if(playing)open('pause')}
@@ -212,11 +239,14 @@
     }
     if(k==='Escape'){e.preventDefault();pause()}
     if(k==='r')recover();
+    if(k==='t')fix();
+    if(k==='e')toggleRange();
     if(k==='v')camera();
     if(k==='m')open('map');
   }
   $('free').onclick=()=>start('free');$('race').onclick=$('again').onclick=()=>start('raid');
   $('help').onclick=()=>open('help');$('how').onclick=()=>open('help','pause');
+  $('fix').onclick=fix;$('range').onclick=toggleRange;
   $('recover').onclick=recover;$('camera').onclick=camera;$('stop').onclick=pause;
   $('mini').onclick=$('direction').onclick=()=>open('map');$('showMap').onclick=()=>open('map','pause');
   $('resume').onclick=()=>page==='finish'?start('raid'):close();

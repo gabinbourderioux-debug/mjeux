@@ -48,7 +48,7 @@ function maps(){
       for(const o of objects){
         if(Math.abs(o.x-car.x)>canvas.width/k/2+o.r||Math.abs(o.z-car.z)>canvas.height/k/2+o.r)continue;
         const rock=['rock','mesa','arch'].includes(o.kind);
-        disc(o.x,o.z,o.r,rock?'#a53f29':'#315743');
+        disc(o.x,o.z,o.kind==='pine'?1.35:o.r,rock?'#a53f29':'#315743');
         disc(o.x+.14*o.r,o.z-.17*o.r,.73*o.r,rock?'#e26a39':'#7a953a');
       }
       for(const p of goal?sites.concat(goal):sites){
@@ -58,7 +58,7 @@ function maps(){
       }
       c.translate(car.x,car.z);c.rotate(car.yaw);c.scale(1.48,1.48);
       c.fillStyle='#14222a';c.fillRect(-1.22,-2.36,2.44,4.72);
-      c.fillStyle='#ffb500';c.fillRect(-1,-2.23,2,4.3);
+      c.fillStyle=car.damage>63?'#d35432':'#ffb500';c.fillRect(-1,-2.23,2,4.3);
       c.fillStyle='#173044';c.fillRect(-.93,-1.15,1.86,.52);c.fillRect(-.93,1.4,1.86,.52);
       c.fillStyle='#fff7dd';for(const i of [-.9,.55])c.fillRect(i,-2.42,.35,.3);
       c.fillStyle='#2d3132';c.fillRect(-.52,2,1.04,.46);c.restore();
