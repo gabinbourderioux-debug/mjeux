@@ -196,6 +196,22 @@ function decorateAlps(T,scene,region,rocky,land){
       cyl(0x492f20,x+l.r*.65,y+l.r*.54,z,l.r*.37,l.r*2.32,7,.35,a,.89,.73);
     }
   }
+  for(const c of Sierra.climbs){
+    const steps=Math.ceil(c.length/16);
+    for(let j=0;j<=steps;j++)for(const side of [-1,1]){
+      const t=j/steps,x=c.center(t)+side*4.45,z=c.z-t*c.length,y=ground(x,z);
+      const {box,cyl}=region(x,z),gate=j===0||j===steps;
+      const h=gate?3.05:1.55;
+      cyl(0x252527,x,y+h*.45,z,.055,h*1.1,7);
+      cyl(0xff5115,x,y+h-.29,z,.078,.59,8);
+      cyl(0xfff8d3,x,y+h-.25,z,.08,.105,8);
+      if(gate){
+        box(0xff5d12,x+side*.51,y+h-.39,z,1.03,.79,.07);
+        for(let l=0;l<2;l++)for(const s of [-1,1])
+          box(0x242527,x+side*.51+s*.135,y+h-.26-l*.25,z,.356,.104,.085,0,0,-s*.55);
+      }
+    }
+  }
   for(const s of rubble)rocky(s.x,s.z).rock(0x49403b,s.x,s.y,s.z,s.r,s.r,s.r,0,rand()*3);
   // Gravel accumulates on both edges of the streams. Small stones sit
   // below the tyre tread height and do not act as hard barriers.

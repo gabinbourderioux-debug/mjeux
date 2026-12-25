@@ -89,5 +89,19 @@ function paintSierra(map=false) {
       ellipse(x+r*.16,z-r*.18,r*.82,r*.68,'#b96942');
     }
   }
+  if(mountain){
+    for(const p of Sierra.bowls){
+      ellipse(p.x,p.z,p.rx,p.rz,map?'#33badc66':'#e7faff55');
+      if(!map)continue;
+      ctx.strokeStyle='#e2faff';ctx.lineWidth=4;ctx.stroke();
+    }
+    for(const c of Sierra.climbs){
+      ctx.beginPath();
+      for(const [x,z] of c.path)ctx.lineTo(x,z);
+      ctx.strokeStyle='#482f24';ctx.lineWidth=map?17:9;ctx.stroke();
+      ctx.strokeStyle=map?'#ff9023':'#796e64';ctx.lineWidth=map?9:7;ctx.stroke();
+    }
+    if(!map)for(const o of Sierra.rubble)ellipse(o.x,o.z,o.r,o.r,'#564e49');
+  }
   return canvas;
 }

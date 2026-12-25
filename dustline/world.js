@@ -74,6 +74,63 @@ const Sierra = (() => {
       road[k]=min(road[k],hypot(i*step-size-x,j*step-size-z));
     }
   }
+  // Each climb is cut into a real slope. A common profile drives the
+  // tyre contacts, the renderer and the trail drawn on both maps.
+  const climbs=mountain?[
+    {id:10,name:'Les Dalles',x:44,z:202,length:128,bottom:70,top:129,bend:4.7},
+    {id:11,name:'Pierrier noir',x:300,z:-449,length:218,bottom:142,top:235,bend:8.2}
+  ]:[];
+  for(const c of climbs){
+    c.center=t=>c.x+c.bend*(sin(t*3*Math.PI)+.41*sin(t*5*Math.PI))*sin(t*Math.PI);
+    c.end={x:c.x,z:c.z-c.length,name:c.name+' · sommet',id:c.id+20};
+    c.path=Array.from({length:c.length+1},(_,i)=>[c.center(i/c.length),c.z-i]);
+  }
+  const bowls=mountain?[
+    {id:12,name:'Combe des Pins',x:-87,z:491,rx:79,rz:43,entry:[-36,480],yaw:-1.84},
+    {id:13,name:'Vallon Blanc',x:139,z:91,rx:75,rz:87,entry:[189,125],yaw:-1.96},
+    {id:14,name:'Glacier Bleu',x:181,z:-605,rx:107,rz:94,entry:[162,-564],yaw:0}
+  ]:[];
+  function climbAt(x,z,extra=0){
+    for(const c of climbs){
+      const t=(c.z-z)/c.length;
+      if(t>=0&&t<=1&&abs(x-c.center(t))<4.2+extra)return c;
+    }
+    return null;
+  }
+  const powderField=new Float32Array(n*n);
+  function shapeBackcountry(){
+    for(const c of climbs){
+      for(let j=0;j<n;j++){
+        const z=step*j-size,d=c.z-z;
+        if(d< -19||d>c.length+19)continue;
+        const t=clamp(d/c.length,0,1),mid=c.center(t);
+        const grade=mix(c.bottom,c.top,t)+1.08*sin(d*.22)*sin(t*Math.PI);
+        for(let i=0;i<n;i++){
+          const x=step*i-size,k=j*n+i,offset=abs(x-mid);
+          if(offset>23)continue;
+          const weight=(1-smooth(5,23,offset))*(1-smooth(5,19,max(-d,d-c.length)));
+          const shelf=smooth(.03,.13,t)*(1-smooth(.91,.99,t));
+          const chips=shelf*(.23*noise(x,z,3.8)+.145*sin(z*1.14+x*.52)+.075*sin(x*2.7-z));
+          heights[k]=mix(heights[k],grade+chips+.048*offset,weight);
+        }
+      }
+    }
+    for(const p of bowls){
+      for(let j=0;j<n;j++){
+        const z=j*step-size;
+        if(abs(z-p.z)>p.rz*1.2)continue;
+        for(let i=0;i<n;i++){
+          const x=i*step-size,k=j*n+i;
+          const r=hypot((x-p.x)/p.rx,(z-p.z)/p.rz);
+          if(r>1.17||road[k]<=5||heights[k]<waterAt(x,z)+3||climbAt(x,z,4))continue;
+          const deep=(1-smooth(.53,1.08,r+.11*noise(x,z,17)))*smooth(5,11,road[k]);
+          const depth=deep*(.94+.23*noise(x,z,8)+.07*sin(x*.31+z*.51));
+          powderField[k]=depth;
+          heights[k]+=depth*.79;
+        }
+      }
+    }
+  }
   // Each torrent follows its own valley. At the fords the bed is shallower.
   const rivers=[
     {level:6,center:x=>417+37*sin(x/108)+8*sin(x/32)},
@@ -155,6 +212,7 @@ const Sierra = (() => {
       graded[k]=mix(graded[k],16.62+.115*(zz-475)-.035*x,blend);
     }
     heights.set(graded);
+    shapeBackcountry();
   }
   // Sample the exact two triangles rendered for each cell.
   function sample(field,x,z){
@@ -165,7 +223,10 @@ const Sierra = (() => {
   }
   const ground=(x,z)=>sample(heights,x,z);
   const onRoad=(x,z)=>sample(road,x,z)<6;
+  const powderAt=(x,z)=>mountain?sample(powderField,x,z):0;
   const obstacles=[], props=[], cells=new Map();
+  const stoneCells=new Map();
+  const cellKey=(x,z)=>Math.floor(x/16)+100*Math.floor(z/16);
   function solid(x,z,r,kind='rock',height=2){
     const o={x,z,r,kind,height}; obstacles.push(o);
     for(let i=Math.floor((x-r-3)/32);i<=Math.floor((x+r+3)/32);i++)
@@ -211,7 +272,41 @@ const Sierra = (() => {
     const a=2*Math.PI*i/14;
     props.push({x:385+100*sin(a),z:-57+127*cos(a),r:3,kind:'palm',height:7+rand()*6});
   }
-  }else buildAlps();
+  }else{
+    buildAlps();
+    buildClimbs();
+    for(const s of rubble){
+      for(let x=Math.floor((s.x-2)/16);x<=Math.floor((s.x+2)/16);x++)
+        for(let z=Math.floor((s.z-2)/16);z<=Math.floor((s.z+2)/16);z++){
+          const k=x+100*z;
+          if(!stoneCells.has(k))stoneCells.set(k,[]);
+          stoneCells.get(k).push(s);
+        }
+    }
+  }
+  function buildClimbs(){
+    const rng=seed(92672);
+    for(const c of climbs){
+      // Alternate flanks so the driver must choose a line. Small stones
+      // support individual wheels. The large ones stop the chassis.
+      for(let i=11;i<c.length-7;i+=1.35){
+        const mid=c.center(i/c.length),z=c.z-i;
+        for(let j=0;j<5;j++){
+          const x=mid+9*(rng()-.5),u=z+rng()*1.3;
+          const r=.125+rng()**1.8*(c.id===10?.43:.545);
+          rubble.push({x,z:u,y:ground(x,u)-r*(.37+rng()*.39),r,climb:true});
+        }
+      }
+      let sign=1;
+      for(let i=16;i<c.length-10;i+=c.id===10?16:13){
+        const mid=c.center(i/c.length),z=c.z-i;
+        const x=mid+sign*(c.id===10?2.54:2.13);
+        const r=.9+rng()*.48;
+        if(!onRoad(x,z))solid(x,z,r,'rock',r*1.16);
+        sign*=-1;
+      }
+    }
+  }
 
   function buildAlps(){
     const rng=seed(12171);
@@ -245,6 +340,11 @@ const Sierra = (() => {
     }
     for(let i=0;i<11200;i++){
       const x=rng()*1492-746,z=rng()*1492-746,dist=sample(road,x,z);
+      // Keep ski glades open and both approaches clear.
+      if(climbAt(x,z,5)||climbs.some(c=>hypot(x-c.x,z-c.z)<13||hypot(x-c.end.x,z-c.end.z)<11)
+        ||powderAt(x,z)>.16&&rng()<.944
+        ||bowls.some(p=>hypot(x-p.entry[0],z-p.entry[1])<10)
+        ||abs(x)<26&&abs(z-475)<6)continue;
       if(dist<5.87||sites.some(s=>hypot(s.x-x,s.z-z)<12))continue;
       const h=ground(x,z), wet=h-waterAt(x,z);
       const forest=noise(x,z,85)+.21*noise(x,z,28);
@@ -279,7 +379,7 @@ const Sierra = (() => {
       const top=l.y+l.dy*t+Math.sqrt(r2)-.55;
       if(top>h){h=top;log=true}
     }
-    for(const s of rubble){
+    for(const s of stoneCells.get(cellKey(x,z))||[]){
       const dx=x-s.x,dz=z-s.z;
       if(abs(dx)>1.5||abs(dz)>1.5)continue;
       const d=(s.r+.55)**2-dx*dx-dz*dz;
@@ -300,9 +400,12 @@ const Sierra = (() => {
     }
     const [a,b,d,e]=c.axle;
     const pitch=(a+d-b-e)/5.6, bank=(d+e-a-b)/4.092;
+    c.powder=powderAt(c.x,c.z);c.ascent=climbAt(c.x,c.z);
+    const sink=c.powder*(.27-.10*clamp(abs(c.speed)/14,0,1));
+    for(let i=0;i<4;i++)c.axle[i]-=sink;
     c.log=count;c.depth=depth*.25;c.water=wet>0;c.road=onRoad(c.x,c.z);
     const floor=(a+b+d+e)*.25+max(0,abs(a+e-b-d)*.25-.18)*.68;
-    return {floor,pitch,bank};
+    return {floor:floor-sink,pitch,bank};
   }
   function carAt(p=home,yaw=0) {
     const car={x:p.x,z:p.z,y:0,yaw,speed:0,side:0,steer:0,roll:0,
@@ -324,19 +427,20 @@ const Sierra = (() => {
     c.dents[zone]=min(1,c.dents[zone]+loss/55);
     c.impact=loss;c.hit=.38;c.crashes++;
   }
-  function drive(c,keys,dt){
+  function drive(c,keys,dt,camp=null){
     let f=sin(c.yaw),g=cos(c.yaw);
     const turn=Number(!!keys.right)-Number(!!keys.left);
     const [a,b,d,e]=c.axle;
     const slope=clamp((a+d-b-e)/5.6,-.93,.93),bank=clamp((d+e-a-b)/4.092,-1,1);
-    const grip=c.low?.96:c.water?.49:mountain?(c.road?.81:.55):c.road?1:.72;
+    const grip=c.low?.96:c.powder>.2?.32:c.ascent?.48:c.water?.49:mountain?(c.road?.81:.55):c.road?1:.72;
     const gas=(keys.gas?1:0)-(keys.back?1:0);
     c.brake=!!keys.hand||gas*c.speed<-.1;
     c.steer=mix(c.steer,turn,1-exp(-dt*8));c.hit=max(0,c.hit-dt);
     if(!c.air){
       const power=1-.0058*c.damage;
-      const thrust=gas*(c.brake?20:c.low?13*power:gas<0?6*power:10.8*power)*(.68+.32*grip);
-      const drag=(c.water?.062*c.depth:0)+(mountain?(c.road?.012:.029):c.road?.006:.0108);
+      const traction=c.low?1:c.ascent?.60:1-.49*clamp(c.powder,0,1);
+      const thrust=gas*(c.brake?20:(c.low?13:gas<0?6:10.8)*power*traction)*(.68+.32*grip);
+      const drag=c.powder*(c.low?.094:.165)+(c.ascent?.044:0)+(c.water?.062*c.depth:0)+(mountain?(c.road?.012:.029):c.road?.006:.0108);
       const gravity=(slope*11.4+(c.log?.9:0)*Math.sign(c.speed))*min(1,abs(c.speed));
       c.speed+=dt*(thrust-c.speed*abs(c.speed)*drag-gravity);
       const limiter=c.low?max(0,abs(c.speed)-5.6)*7:0;
@@ -358,7 +462,8 @@ const Sierra = (() => {
       c.speed*=-.23;c.side=0;
     }
     // A capsule spans both bumpers and gives a local direction for the dent.
-    for(const o of nearby(c.x,c.z)){
+    const objects=nearby(c.x,c.z);
+    for(const o of camp&&hypot(c.x-camp.x,c.z-camp.z)<6?objects.concat(camp):objects){
       const u=c.x-o.x,v=c.z-o.z;
       const along=clamp(v*g-u*f,-1.23,1.23),dx=u+f*along,dz=v-g*along;
       const dist=hypot(dx,dz)||.001, gap=o.r+1.12-dist;
@@ -367,7 +472,7 @@ const Sierra = (() => {
       const dot=(dx*f-dz*g)/dist,lateral=(dx*g+dz*f)/dist;
       const impact=min(0,c.speed*dot+c.side*lateral);
       c.speed-=1.23*impact*dot;c.side-=1.23*impact*lateral;
-      hit(c,-impact,-dot,-lateral);
+      if(o!==camp)hit(c,-impact,-dot,-lateral);
     }
     const {floor,pitch,bank:cross}=contact(c);
     const lastY=c.y;
@@ -384,16 +489,16 @@ const Sierra = (() => {
     c.travel+=moved;c.spin+=c.speed*dt/.55;
     c.dirt=clamp(c.dirt+moved*(c.water?-.039:mountain&&c.road?.006:.0016),.06,1);
   }
-  function rescue(c){
+  function rescue(c,camp=null){
     let best=Infinity, point=home, yaw=0;
     for(const path of roads)for(let i=0;i<path.length-1;i++){
       const [x,z]=path[i],dist=(x-c.x)**2+(z-c.z)**2;
-      if(dist>=best||waterAt(x,z)>=ground(x,z)||support(x,z).log)continue;
+      if(dist>=best||waterAt(x,z)>=ground(x,z)||support(x,z).log||camp&&hypot(x-camp.x,z-camp.z)<4.4)continue;
       best=dist;point={x,z};yaw=atan2(path[i+1][0]-x,z-path[i+1][1]);
     }
     if(cos(c.yaw-yaw)<0)yaw+=Math.PI;
     return Object.assign(carAt(point,yaw),{low:c.low,travel:c.travel,dirt:c.dirt,damage:c.damage,dents:c.dents.slice(),crashes:c.crashes});
   }
   return {sites,home,roads,ground,onRoad,lake,obstacles,props,nearby,carAt,drive,rescue,
-    mix,clamp,seed,size,step,n,heights,mountain,name,noise,smooth,support,waterAt,logs,rubble,trees,repair,rivers};
+    mix,clamp,seed,size,step,n,heights,mountain,name,noise,smooth,support,waterAt,logs,rubble,trees,repair,rivers,climbs,climbAt,bowls,powderAt,powderField};
 })();

@@ -115,3 +115,61 @@ assert.equal(site,8);
 assert.equal(streams.size,2);
 assert.equal(truck.damage,0);
 console.log('Val des Cimes, '+Math.round(truck.travel)+' m, deux torrents, aucun dégât.');
+
+// The driver steers around alternating boulders and crosses the loose stones.
+assert.equal(m.climbs.length,2);
+for(const r of m.climbs){
+  const c=m.carAt(r);c.low=true;
+  const interval=r.id===10?16:13,offset=r.id===10?.32:.83;
+  for(let t=0;t<120*90 && r.z-c.z<r.length-2;t++){
+    const d=r.z-c.z+4,k=Math.round((d-16)/interval);
+    const target=r.center(m.clamp(d/r.length,0,1))+offset*(k%2?1:-1)*Math.exp(-((d-16-interval*k)**2)/14);
+    const a=Math.atan2(target-c.x,4)-c.yaw;
+    m.drive(c,{gas:true,left:a<-.049,right:a>.049},dt);
+  }
+  assert(Math.hypot(c.x-r.end.x,c.z-r.end.z)<3,r.name);
+  assert(c.y-r.bottom>r.top-r.bottom-2);
+  assert.equal(c.damage,0);
+  console.log(r.name,'+',r.top-r.bottom,'m');
+}
+const tourSource=fs.readFileSync('dustline/tour.js','utf8')+'\nouting';
+const outing=vm.runInNewContext(tourSource,{Sierra:m,Math});
+assert.equal(m.bowls.length,3);
+for(const p of m.bowls){
+  const c=m.carAt({x:p.entry[0],z:p.entry[1]},p.yaw),o=outing(c);
+  assert(c.powder>.5&&m.powderAt(p.x,p.z)>.7,p.name);
+  o.enterExit();o.pitchCamp();o.ski();
+  assert(o.camp&&o.person.skis,p.name);
+  assert(c.y<m.ground(c.x,c.z),p.name);
+}
+const vehicle=m.carAt(),tour=outing(vehicle);
+vehicle.speed=7;tour.enterExit();assert.equal(tour.person,null);
+vehicle.speed=0;tour.enterExit();assert(tour.person);
+tour.ski();assert(!tour.person.skis);
+tour.pitchCamp();assert(tour.camp);
+const packed=JSON.stringify(tour.camp);
+assert.equal(outing(m.carAt(),JSON.parse(packed)).camp.x,tour.camp.x);
+assert.equal(outing(m.carAt(),{x:1e6,z:0,yaw:0}).camp,null);
+tour.ski();assert(tour.person.skis&&tour.person.skins);
+const p=tour.person;
+for(let i=0;i<1300;i++)tour.step({gas:true},dt);
+assert(p.powder>.65&&tour.ascent>10);
+assert.equal(vehicle.x,m.home.x);
+assert.equal(vehicle.z,m.home.z);
+tour.enterExit();assert.equal(tour.person,p);
+// Turn back, remove skins and glide under gravity, without pressing forward.
+for(let i=0;i<159;i++)tour.step({right:true},dt);
+tour.switchSkins();assert(!p.skins);
+const altitude=p.y;
+for(let i=0;i<600;i++)tour.step({},dt);
+assert(p.speed>6&&p.y<altitude-8);
+for(let i=0;i<150;i++)tour.step({hand:true},dt);
+assert.equal(p.speed,0);
+tour.ski();assert(!p.skis&&p.kit);
+tour.returnTo(tour.camp);assert(tour.dist(tour.person,tour.camp)<5);
+tour.pitchCamp();assert.equal(tour.camp,null);
+tour.returnTo(vehicle);tour.enterExit();assert.equal(tour.person,null);
+const desert=vm.runInNewContext(tourSource,{Sierra:w,Math})(w.carAt());
+desert.enterExit();desert.pitchCamp();desert.ski();
+assert(desert.camp&&!desert.person.skis);
+console.log('Bivouac, trois combes, montée en peaux, descente, freinage et retour au volant validés.');

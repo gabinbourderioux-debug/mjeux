@@ -201,3 +201,48 @@ body.winter #menu{background-image:url(cimes.webp)}
   .biomes a{font-size:14px;padding:7px 11px}
   #mini{bottom:91px}
 }
+
+/* Contextual controls for the same trip on foot, on skis or in the 4×4. */
+#outing{position:absolute;top:calc(max(22px,env(safe-area-inset-top)) + 67px);right:var(--edge);display:grid;gap:6px}
+#outing button{height:38px;justify-content:flex-start;padding:0 10px;font-size:13px;font-weight:650;background:#0a1c25cf}
+#outing button:hover{background:#324956}
+#outing svg{color:var(--gold)}
+#outing kbd{margin-left:auto;font-size:11px;min-width:22px}
+#outing span{margin-right:5px}
+#mapTabs{display:flex;gap:5px;margin-bottom:12px;padding:4px;background:#07141e;border-radius:8px}
+#mapTabs button{flex:1;padding:8px 0;font:18px/1 Trail;text-transform:uppercase;border-radius:5px}
+#mapTabs [aria-pressed=true],#siteList button.jump{color:var(--ink);background:var(--gold)}
+#siteList .routeRow{display:flex;align-items:center;margin-bottom:6px;gap:6px}
+#siteList .routeRow button:first-child{display:block;text-align:left;line-height:1.55;border:none;background-color:#ffffff09;border-radius:6px;padding:8px}
+#siteList .routeRow button:first-child:hover{background-color:#ffffff15}
+#siteList .routeRow button span{display:block;color:#a8c7d7;font-size:11px}
+#siteList button.jump{width:auto;flex:none;border-radius:6px;justify-content:center;font-weight:700;font-size:12px;padding:12px 9px}
+#siteList button.jump:hover{background:#ffda74}
+#siteList.snowList{display:block}
+#instructions h3{margin:18px 0 5px;color:var(--gold);font:20px/1 Trail;text-transform:uppercase}
+#instructions p+p{margin-top:8px}
+body:not(.winter) .snowHelp{display:none}
+@media(max-width:760px),(max-height:530px){
+  #outing{top:calc(max(10px,env(safe-area-inset-top)) + 49px);gap:4px}
+  #outing button{height:34px;padding:0 8px;font-size:12px}
+  #outing kbd{display:none}
+}
+@media(pointer:coarse){
+  #outing kbd{display:none}
+}
+@media(max-width:560px){
+  #outing{left:var(--edge);top:calc(max(10px,env(safe-area-inset-top)) + 90px);display:flex;align-items:stretch;justify-content:flex-end}
+  #outing button{flex:1;height:40px;padding:0 3px;gap:4px;font-size:11px}
+  #outing span{margin:0}
+  #outing svg{width:14px}
+  #toast{top:calc(max(10px,env(safe-area-inset-top)) + 141px)}
+  #direction{max-width:calc(100vw - 165px)}
+  #direction b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  #direction span{min-width:0}
+  #siteList.snowList button{font-size:13px}
+}
+@media(max-height:460px),(max-width:370px){
+  #outing svg{display:none}
+  #outing button{height:33px}
+  #gauge #surface{max-width:121px;white-space:normal}
+}

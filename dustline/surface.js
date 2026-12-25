@@ -51,6 +51,21 @@ function landMaterials(T){
     cliffTex:{value:texture(alpine?'granite':'shale')},
     maskTex:{value:trailMask(T)}
   };
+  if(alpine){
+    const {n,step,size,powderField,climbs,smooth}=Sierra;
+    const field=new Uint8Array(n*n*4);
+    for(let i=0;i<n*n;i++)field[i*4]=powderField[i]*195;
+    for(const c of climbs)for(const [x,z] of c.path){
+      const row=Math.round((z+size)/step);
+      for(let i=Math.floor((x+size-7)/step);i*step-size<x+7;i++){
+        const k=(row*n+i)*4+1;
+        field[k]=Math.max(field[k],255*(1-smooth(2.6,6.6,Math.abs(i*step-size-x))));
+      }
+    }
+    const zones=new T.DataTexture(field,n,n,T.RGBAFormat);
+    zones.minFilter=zones.magFilter=T.LinearFilter;zones.needsUpdate=true;
+    values.zoneTex={value:zones};
+  }
   function material(rock){
     const m=new T.MeshLambertMaterial({side:rock?T.DoubleSide:T.FrontSide});
     m.customProgramCacheKey=()=> (rock?'cliff':'slope') + (alpine?'snow':'sand');
@@ -60,7 +75,7 @@ function landMaterials(T){
       shader.vertexShader=common+shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nlandPoint=(modelMatrix*vec4(position,1.)).xyz;landNormal=normalize(mat3(modelMatrix)*normal);');
       shader.fragmentShader=common+`
-        uniform sampler2D surfaceTex,roadTex,cliffTex,maskTex;
+        uniform sampler2D surfaceTex,roadTex,cliffTex,maskTex,zoneTex;
         const bool snow=${alpine?'true':'false'};
         const bool isCliff=${rock?'true':'false'};
         vec3 rockSample(vec3 pt,vec3 norm){
@@ -96,6 +111,13 @@ function landMaterials(T){
         vec3 color=mix(bed,path,road)*(1.-rut*.44);
         color=mix(color,rocky,scree);
         if(!isCliff){
+          if(snow){
+            vec2 zone=texture2D(zoneTex,(p+.75*(det.xy-.5))/1538.+.5).rg;
+            float drift=sin(.74*p.y+.24*p.x+2.6*patchiness+det.g*.54);
+            vec3 fresh=vec3(.69,.85,.98)*(.99+.051*drift+.31*(micro.b-.5));
+            color=mix(color,fresh,smoothstep(.04,.77,zone.r)*.88);
+            color=mix(color,rocky*(.95+.82*(det.b-.5)),smoothstep(.16,.88,zone.g+.75*(small.b-.5)));
+          }
           color*=1.-mask.b*.82;
           if(!snow&&abs(p.y+515.)<8.&&abs(p.x-89.)<141.){
             color=mix(vec3(.147,.104,.095),vec3(.7,.61,.41),step(abs(p.y+515.),.46)*step(.45,fract(p.x/15.)));

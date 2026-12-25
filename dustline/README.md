@@ -12,6 +12,22 @@ La gamme courte augmente le couple à basse vitesse et le frein moteur. La gamme
 
 Une collision déforme la carrosserie du côté de l’impact et réduit la puissance. Les chocs importants peuvent aussi fissurer la vitre arrière et faire fumer le moteur. La clé indique l’état restant du 4×4. Pour réparer, arrête-toi et touche la clé ou appuie sur **T**. Le retour sur piste conserve les dégâts. Une nouvelle sortie commence avec un véhicule intact.
 
+## Rochers et poudreuse
+
+En **Exploration libre** dans le Val des Cimes, ouvre **Hors-piste** ou appuie sur **M**. Choisis le nom pour suivre la flèche depuis ta position. Au volant, le bouton **Départ** te conduit directement en bas du passage avec la gamme courte déjà enclenchée. Le 4×4 conserve son état et ses dégâts.
+
+- **Les Dalles** montent de 59 m sur 128 m. Suis les balises orange et laisse les pneus monter sur les petites pierres.
+- **Pierrier noir** monte de 93 m sur 218 m. Anticipe les changements de côté pour éviter les gros blocs.
+- **Combe des Pins**, **Vallon Blanc** et **Glacier Bleu** sont les trois zones bleues. Le compteur affiche la profondeur de poudreuse. Le 4×4 s’enfonce et perd de l’adhérence. À pied, la neige profonde ralentit davantage qu’à skis.
+
+## Du bivouac au ski de rando
+
+En exploration libre, gare-toi sur la terre ferme, sors avec **F** puis installe ta tente sur un replat avec **C**. Son emplacement reste enregistré dans ce navigateur pour chaque monde. Tu peux aussi camper dans le désert. Le ski se pratique dans le Val des Cimes.
+
+Pour essayer tout de suite, démarre au Val des Cimes et enchaîne **F → C → K**. Avance avec **↑** pendant une dizaine de secondes pour monter vers la poudreuse de la Combe des Pins. Les peaux de phoque sont déjà en place. Le compteur **D+** indique le dénivelé positif cumulé à skis. Tourne vers le bas de la pente, retire les peaux avec **E** et laisse-toi glisser. Freine avec **↓** ou **Espace**.
+
+Le véhicule reste garé. La carte permet de choisir le 4×4 ou la tente comme destination. À pied ou à skis, **B** te ramène au camp et **R** près de la voiture. Utilise **F** pour reprendre le volant. Sur téléphone, utilise les boutons qui apparaissent selon ton équipement.
+
 ## Commandes
 
 | Commande | Effet |
@@ -21,7 +37,12 @@ Une collision déforme la carrosserie du côté de l’impact et réduit la puis
 | E | Activer ou désactiver la gamme courte 4L |
 | T | Réparer à l’arrêt, avec 12 s de pénalité en raid |
 | R | Retour à la piste la plus proche, avec 5 s de pénalité en raid |
-| M | Carte |
+| F | Sortir du véhicule à l’arrêt ou remonter à proximité |
+| C | À pied, installer le camp ou le ranger à proximité |
+| K | Chausser les skis au camp, les porter sur le sac ou les remettre |
+| E à skis | Passer de la montée en peaux à la descente et inversement |
+| B / R à pied ou à skis | Revenir au bivouac / au 4×4 |
+| M | Carte et destinations |
 | V | Vue de poursuite, éloignée ou capot |
 | Glisser sur le décor | Regarder autour du véhicule en vue extérieure |
 | Échap | Pause |
@@ -34,7 +55,7 @@ Sur mobile, maintiens la flèche vers le bas pour reculer. Le bouton P sert de f
 
 Depuis la racine du dépôt, lance `python3 -m http.server 8000 --bind 127.0.0.1` et ouvre [le jeu](http://127.0.0.1:8000/dustline.html). Aucune compilation nécessaire. La vue de dessus en Canvas prend le relais quand WebGL est indisponible.
 
-Lance `node tests/dustline.cjs` pour tester les collisions, les réparations, le franchissement des troncs, les deux torrents et un parcours complet sur chaque carte.
+Lance `node tests/dustline.cjs` pour tester les collisions, les réparations, le franchissement des troncs, les deux torrents, les deux pierriers, les trois combes, le bivouac, la montée et la descente à skis ainsi qu’un parcours complet sur chaque carte.
 
 Les fichiers WebP des matériaux contiennent les composantes X et Y de la normale dans les canaux rouge et vert et l’intensité du sol dans le canal bleu. Les shaders appliquent les couleurs de chaque environnement. Les reflets des cours d’eau proches sont calculés dans une caméra miroir de résolution réduite.
 
